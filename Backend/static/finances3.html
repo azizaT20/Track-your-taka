@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Taka</title>
+    <link rel="stylesheet" href="/static/financial.css">
+</head>
+
+<body>
+  
+   
+      
+ <div class="container">
+    <!-- floating taka & coin decorations -->
+  <span class="floating-deco f1">৳</span>
+  <span class="floating-deco f2">🪙</span>
+  <span class="floating-deco f3">🪙</span>
+  <span class="floating-deco f4">🪙</span>
+  <span class="floating-deco f5">🪙</span>
+  <span class="floating-deco f6">৳</span>
+
+        
+        <nav>
+            
+            <ul>
+                <li><a href="/static/home.html"> Home</a></li>
+                <li><a href="/static/getstarted.html">Get Started</a></li>
+               
+
+
+            </ul>
+
+        </nav>
+ 
+ 
+  <div class="page-content">
+ 
+    <div class="page-header">
+      <h1>Setup your finances</h1>
+      <p>Takes about 2 minutes — fill in what you know</p>
+    </div>
+ 
+    <!-- Stepper -->
+    <div class="stepper">
+      <div class="step-item">
+        <div class="step-dot active" id="dot1">1</div>
+        <div class="step-label active" id="lbl1">Your money</div>
+      </div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-item">
+       <div class="step-dot active" id="dot2">2</div>
+<div class="step-label active" id="lbl2">Accounts</div>
+      </div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-item">
+        <div class="step-dot active" id="dot3">3</div>
+        <div class="step-label active" id="lbl3">Done</div>
+      </div>
+    </div>
+ 
+   
+    <div class="step-page active" id="step1">
+      <div class="card">
+        <form id="financeForm">
+ 
+          <div class="section-label">Select where your money is </div>
+               <div class="account-options" id="accountOptions"></div>
+ 
+        <div class="selected-accounts" id="selectedAccounts"></div>
+ 
+        <div class="btn-row">
+          <button
+    type="button"
+    class="btn btn-primary"
+    onclick="window.location.href='/static/finances2.html'">
+     Go Back
+</button>
+          <button
+    type="button"
+    class="btn btn-primary"
+    onclick="window.location.href='/static/finances3.html'">
+    Finish setup ✔
+</button>
+        </div>
+ 
+      </div>
+    </div>
+ 
+          <div class="btn-row">
+           
+          </div>
+ 
+        </form>
+      </div>
+    </div>
+                </div>
+
+
+
+</body>
+
+</html>

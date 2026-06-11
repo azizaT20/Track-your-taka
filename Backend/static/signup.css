@@ -1,0 +1,230 @@
+@import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+* {
+    padding: 0;
+    margin: 0;
+    font-family: 'PT Sans', sans-serif;
+}
+
+
+.container{
+    min-height: 100vh;
+    width: 100%;
+    background: rgb(241, 236, 218);
+    overflow-x: hidden;
+    overflow-y: auto;  
+    position: relative;
+}
+.wave{
+    position: absolute;
+    width: 300px;
+    opacity: 0.85;
+}
+
+
+.wave-top{
+    top: 450px;
+    left: -40px;
+    transform-origin: top left;
+    animation: floatTop 6s ease-in-out infinite;
+}
+
+@keyframes floatTop {
+    0% {
+        transform: rotate(-60deg) translateY(0);
+    }
+    50% {
+        transform: rotate(-60deg) translateY(-20px);
+    }
+    100% {
+        transform: rotate(-60deg) translateY(0);
+    }
+}
+.coin{
+    position: absolute;
+    width: 150px;
+    opacity: 0.95;
+}
+.coin-top {
+    top: 220px;        
+    left: 170px;       
+    animation: floatTop 6s ease-in-out infinite;
+}
+
+
+.coin-bottom{
+    bottom: 80px;
+    right: 180px;
+    transform-origin: bottom right;
+    animation: floatBottom 6s ease-in-out infinite;
+}
+
+@keyframes floatBottom {
+    0% {
+        transform: rotate(25deg) translateY(0);
+    }
+    50% {
+        transform: rotate(25deg) translateY(20px);
+    }
+    100% {
+        transform: rotate(25deg) translateY(0);
+    }
+}
+
+.wave-bottom{
+    bottom: -40px;
+    right: -40px;
+    transform-origin: bottom right;
+    animation: floatBottom 6s ease-in-out infinite;
+}
+
+@keyframes floatBottom {
+    0% {
+        transform: rotate(25deg) translateY(0);
+    }
+    50% {
+        transform: rotate(25deg) translateY(20px);
+    }
+    100% {
+        transform: rotate(25deg) translateY(0);
+    }
+}
+nav{
+    width:90%;
+    margin: 0 auto;
+    padding-top:10px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+nav ul{
+    display: flex;
+    list-style-type: none;
+}
+nav ul li{
+    margin:0%;
+    padding: 10px;
+}
+nav ul li a{
+    text-decoration: wavy;
+    padding: 0.2px, 4px;
+    font-size:25px;
+    font-weight:bolder ;
+    color:rgb(67, 91, 77);
+    position: relative;
+    z-index: 1;
+}
+nav ul li a::after{
+    content: "";
+    width:0%;
+    height: 100%;
+    position: absolute;
+    top:0;
+    left:0;
+    border-radius: 35px;
+    background-color:rgb(164, 179, 164) ;
+    z-index:-1;
+    transition:0.6s;
+
+}
+nav ul li a:hover:after{
+    width:100%;
+
+}
+.header{
+   width: 60%;
+    margin: 0 auto;
+    padding-top: 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px; 
+  color: rgb(67, 91, 77);
+  size: 60px;
+
+}
+.divider {
+    width: 100%;
+    border: none;
+    border-top: 1.5px solid rgb(67, 91, 77);
+    opacity: 0.3;
+}
+
+
+.signform {
+    padding-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 360px;
+}
+
+
+.signform label {
+    font-size: 25px;
+    font-weight: 700;
+    color: rgb(67, 91, 77);
+}
+
+
+.signform input {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 15px;
+    border-radius: 10px;
+    border: 1.5px solid rgb(85, 244, 138);
+    background: rgba(216, 209, 183, 0.977);
+    color: rgb(40, 60, 45);
+    outline: none;
+    transition: border 0.3s;
+    margin-bottom: px;
+}
+
+
+.signform input:focus {
+    border: 1.5px solid rgb(26, 122, 82);
+    background: rgb(245, 255, 250);
+    border-radius: 30px;
+}
+
+
+.signform button {
+    width: 100%;
+    padding: 13px;
+    border-radius: 30px;
+    border: none;
+    background: rgb(26, 122, 82);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor:pointer;
+    transition: background 0.3s;
+    margin-top: 2px;
+}
+
+.signform button:hover {
+    background: rgb(15, 90, 55);
+}
+
+
+.gotologin a {
+    color: rgb(26, 122, 82);
+    font-weight: 700;
+    text-decoration: none;
+    font-size:28px;
+}
+
+.gotologin a:hover {
+    text-decoration: underline;
+}
+
+.gotologin h1 {
+    font-size: 30px;
+    font-weight: 400;
+    color: rgb(67, 91, 77);
+    margin-top: 20px;
+    text-align: center;
+
+}

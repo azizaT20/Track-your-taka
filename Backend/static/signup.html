@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Taka</title>
+    <link rel="stylesheet" href="/static/signup.css">
+</head>
+
+<body>
+    <div class="container">
+        <img class="wave wave-top" src="/static/newtaka.png" alt="taka">
+        <img class="wave wave-bottom" src="/static/newtaka.png" alt="taka">
+        <img class="coin coin-bottom" src="/static/coin.png" alt="coin">
+
+        <img class="coin coin-top" src="/static/coin2.png" alt="coin">
+
+        <!-- <div class="hi">
+          <h1>Track Your taka </h1>
+
+        </div> -->
+        <nav>
+            
+            <ul>
+                <li><a href="/"> Home</a></li>
+                <li><a href=""> How it works</a></li>
+                <li><a href=""> Set Goals</a></li>
+
+
+            </ul>
+
+        </nav>
+        <div class="header">
+            <div class="hi">
+                <h1>Sign up to track</h1>
+                <hr class="divider">
+                <div class="signform">
+                    <form action="http://127.0.0.1:8000/signup" method="post">
+
+                        <label for="name">Username:</label>
+
+                        <input type="text" id="name" name="name" placeholder="Enter your name">
+
+
+                        <br><br>
+
+
+
+                        <label for="email">Email address:</label>
+
+                        <input type="text" id="email" name="email" placeholder="Enter your email address">
+
+                        <br><br>
+                        <label for="pass">Password:</label>
+
+                        <input type="text" id="password" name="password" placeholder="Enter your password">
+                        <br><br>
+                        <label for="cp">Confirm Password:</label>
+
+                        <input type="text" id="cp" name="cp" placeholder="Renter  password">
+                        <br><br>
+                        <br><br>
+                        <button type="submit">Sign up</button>
+                        <br><br>
+                </div>
+
+            </div>
+            <div class="gotologin">
+                <div class="lp">
+                    <h1>Already have an account? <a href="/login">Log in.</a></h1>
+
+                </div>
+
+
+</body>
+
+</html>

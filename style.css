@@ -1,0 +1,313 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+
+* {
+    padding: 0;
+    margin: 0;
+    font-family: 'Bebas' 'Neue';
+}
+
+.container {
+    min-height: 100vh;
+    width: 100%;
+    background: rgb(241, 236, 218);
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+}
+
+.wave {
+    position: absolute;
+    width: 300px;
+    opacity: 0.85;
+}
+
+
+.wave-top {
+    top: 450px;
+    left: -40px;
+    transform-origin: top left;
+    animation: floatTop 6s ease-in-out infinite;
+}
+
+@keyframes floatTop {
+    0% {
+        transform: rotate(-60deg) translateY(0);
+    }
+
+    50% {
+        transform: rotate(-60deg) translateY(-20px);
+    }
+
+    100% {
+        transform: rotate(-60deg) translateY(0);
+    }
+}
+
+.coin {
+    position: absolute;
+    width: 150px;
+    opacity: 0.95;
+}
+
+.coin-top {
+    top: 220px;
+    left: 170px;
+    animation: floatTop 6s ease-in-out infinite;
+}
+
+
+.coin-bottom {
+    bottom: 80px;
+    right: 180px;
+    transform-origin: bottom right;
+    animation: floatBottom 6s ease-in-out infinite;
+}
+
+@keyframes floatBottom {
+    0% {
+        transform: rotate(25deg) translateY(0);
+    }
+
+    50% {
+        transform: rotate(25deg) translateY(20px);
+    }
+
+    100% {
+        transform: rotate(25deg) translateY(0);
+    }
+}
+
+.wave-bottom {
+    bottom: -40px;
+    right: -40px;
+    transform-origin: bottom right;
+    animation: floatBottom 6s ease-in-out infinite;
+}
+
+@keyframes floatBottom {
+    0% {
+        transform: rotate(25deg) translateY(0);
+    }
+
+    50% {
+        transform: rotate(25deg) translateY(20px);
+    }
+
+    100% {
+        transform: rotate(25deg) translateY(0);
+    }
+}
+
+nav {
+    width: 90%;
+    margin: 0 auto;
+    padding-top: 10px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul {
+    display: flex;
+    list-style-type: none;
+}
+
+nav ul li {
+    margin: 0%;
+    padding: 10px;
+}
+
+nav ul li a {
+    text-decoration: wavy;
+    padding: 0.2px, 4px;
+    font-size: 20px;
+    font-weight: bolder;
+    color: rgb(67, 91, 77);
+    position: relative;
+    z-index: 1;
+}
+
+nav ul li a::after {
+    content: "";
+    width: 0%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 35px;
+    background-color: rgb(164, 179, 164);
+    z-index: -1;
+    transition: 0.6s;
+
+}
+
+nav ul li a:hover:after {
+    width: 100%;
+
+}
+
+.main-content {
+    width: 60%;
+    margin: 0 auto;
+    padding-top: 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    color: rgb(67, 91, 77);
+    size: 150px;
+
+}
+
+.hi h1 {
+    font-size: 70px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgb(67, 91, 77);
+    font-weight: bolder;
+    font-family: 'Bebas+Neue';
+}
+
+.hi p {
+    font-size: 30px;
+    margin-top: 12px;
+    color: rgba(136, 144, 99);;
+    line-height: 1.6;
+    font-weight: bold;
+}
+
+.divider {
+    width: 100%;
+    border: none;
+    border-top: 1.5px solid rgba(136, 144, 99);
+    opacity: 0.3;
+}
+
+.Features {
+    width: 100%;
+    text-align: left;
+}
+
+.features-title {
+    margin-bottom: 20px;
+    font-size: 35px;
+}
+
+.items-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+}
+
+.item {
+    flex: 0 0 calc(33.333% - 14px);
+    padding: 20px;
+    border-radius: 10px;
+     background-color:  rgba(216, 208, 188, 0.897);
+    cursor:none;
+    color: rgb(67, 91, 77); ;
+    box-sizing: border-box;
+    font-size: 20px;
+    transition: .3s;
+    
+   
+
+}
+.item:hover {
+    transform: translateY(-5px);
+    background-color:  rgba(216, 208, 188, 0.897);
+    cursor:none;
+    color: rgb(67, 91, 77); ;
+     background-color: rgba(136, 144, 99);
+    box-sizing: border-box;
+    font-size: 20px;
+    transition: .3s;
+    color:rgba(238, 236, 231, 0.897);
+
+}
+.item svg {
+    width: 36px;
+    height: 36px;
+    stroke:  rgb(67, 91, 77); 
+    fill: none;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.start {
+    width: 100%;
+    text-align: left;
+}
+
+.start-title {
+    margin-bottom: 20px;
+    font-size: 35px;
+}
+
+.start-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 50px;
+    width: 100%;
+    align-items: center;
+    flex-direction: column;
+    counter-reset: steps;
+}
+
+.list {
+    width: 100%;
+    padding: 30px;
+    border-radius: 10px;
+    background-color: rgba(206, 197, 178, 0.897);
+    box-sizing: border-box;
+    color: rgb(67, 91, 77);
+    border-left: 5px solid rgb(67, 91, 77);
+    font-size: 20px;
+    text-decoration: none;
+    transition: 0.3s;
+    counter-increment: steps;
+    position: relative;
+    padding-left: 70px;
+}
+
+.list:hover {
+    transform: translateY(-5px);
+    background-color: rgba(136, 144, 99);
+    cursor:none;
+    color:rgba(238, 237, 233, 0.897); ;
+}
+
+.list::before {
+    content: counter(steps);
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgb(67, 91, 77);
+    color: rgb(241, 236, 218);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.list:hover {
+    transform: translateY(-5px);
+    background-color: rgba(136, 144, 99);;
+    cursor:none;
+
+}
+
+/* .hi{
+    flex-direction: center;
+    display: flex;
+} */

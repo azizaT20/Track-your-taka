@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Taka – Income & Budget</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/income.css">
+</head>
+
+<body>
+    <div class="container">
+        <img class="wave wave-top" src="/static/newtaka.png" alt="taka">
+        <img class="wave wave-bottom" src="/static/newtaka.png" alt="taka">
+        <img class="coin coin-bottom" src="/static/coin.png" alt="coin">
+        <img class="coin coin-top" src="/static/coin2.png" alt="coin">
+
+        <nav>
+            
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/getstarted">Get Started</a></li>
+                <li><a href="/login">Log in</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+
+            <div class="hi">
+                <h1>Income & Budget</h1>
+                <p>Track every taka coming in. Set limits. Stay ahead of overspending.</p>
+            </div>
+
+            <hr class="divider">
+
+            <!-- INCOME SECTION -->
+            <div class="ib-block">
+                <h2 class="section-title">Income This Month</h2>
+
+                <div class="summary-bar">
+                    <div class="summary-item">
+                        <span class="summary-label">Fixed Income</span>
+                        <span class="summary-value" id="fixedDisplay">৳0</span>
+                    </div>
+                    <div class="summary-sep"></div>
+                    <div class="summary-item">
+                        <span class="summary-label">Irregular Income</span>
+                        <span class="summary-value" id="irregularTotal">৳0</span>
+                    </div>
+                    <div class="summary-sep"></div>
+                    <div class="summary-item">
+                        <span class="summary-label">Total Income</span>
+                        <span class="summary-value bold" id="totalIncome">৳0</span>
+                    </div>
+                </div>
+
+                <div class="ib-form-wrap">
+                    <label class="ib-label">Monthly Fixed Income (৳)</label>
+                    <div class="ib-row">
+                        <input class="ib-input" type="number" id="fixedIncome" placeholder="e.g. 30000" min="0">
+                        <button class="btn-main" onclick="setFixed()">Set Income</button>
+                    </div>
+                </div>
+
+                <div class="ib-sub">
+                    <h3 class="sub-title">Add Irregular Income</h3>
+                    <div class="ib-row three">
+                        <div class="ib-field">
+                            <label class="ib-label">Source</label>
+                            <input class="ib-input" type="text" id="irrSource" placeholder="e.g. Freelance, Bonus">
+                        </div>
+                        <div class="ib-field">
+                            <label class="ib-label">Amount (৳)</label>
+                            <input class="ib-input" type="number" id="irrAmount" placeholder="e.g. 5000" min="0">
+                        </div>
+                        <div class="ib-field">
+                            <label class="ib-label">Date</label>
+                            <input class="ib-input" type="date" id="irrDate">
+                        </div>
+                    </div>
+                    <button class="btn-outline" onclick="addIrregular()">+ Add Entry</button>
+                    <div class="entry-list" id="irregularList"></div>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- BUDGET LIMITS -->
+            <div class="ib-block">
+                <h2 class="section-title">Category Budget Limits</h2>
+                <p class="section-desc">Set how much you plan to spend per category this month.</p>
+                <div class="cat-grid" id="categoryGrid"></div>
+
+                <div class="ib-sub">
+                    <h3 class="sub-title">Add Custom Category</h3>
+                    <div class="ib-row">
+                        <div class="ib-field">
+                            <label class="ib-label">Category Name</label>
+                            <input class="ib-input" type="text" id="customCatName" placeholder="e.g. Medical">
+                        </div>
+                        <div class="ib-field">
+                            <label class="ib-label">Budget Limit (৳)</label>
+                            <input class="ib-input" type="number" id="customCatLimit" placeholder="e.g. 2000" min="0">
+                        </div>
+                        <button class="btn-outline" onclick="addCustomCategory()">+ Add</button>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+
+    <script>
+        let fixedIncome = 0;
+        let irregularEntries = [];
+        let categories = [
+            { name: "Food & Dining", limit: 0, spent: 0 },
+            { name: "Transport",     limit: 0, spent: 0 },
+            { name: "Shopping",      limit: 0, spent: 0 },
+            { name: "Bills & Utilities", limit: 0, spent: 0 },
+            { name: "Entertainment", limit: 0, spent: 0 },
+            { name: "Other",         limit: 0, spent: 0 },
+        ];
+
+        function setFixed() {
+            fixedIncome = parseFloat(document.getElementById("fixedIncome").value) || 0;
+            updateSummary();
+        }
+
+        function addIrregular() {
+            const source = document.getElementById("irrSource").value.trim();
+            const amount = parseFloat(document.getElementById("irrAmount").value) || 0;
+            const date   = document.getElementById("irrDate").value;
+            if (!source || !amount) return;
+            irregularEntries.push({ source, amount, date });
+            document.getElementById("irrSource").value = "";
+            document.getElementById("irrAmount").value = "";
+            document.getElementById("irrDate").value   = "";
+            renderIrregularList();
+            updateSummary();
+        }
+
+        function removeIrregular(i) {
+            irregularEntries.splice(i, 1);
+            renderIrregularList();
+            updateSummary();
+        }
+
+        function renderIrregularList() {
+            const list = document.getElementById("irregularList");
+            if (!irregularEntries.length) { list.innerHTML = ""; return; }
+            list.innerHTML = irregularEntries.map((e, i) => `
+                <div class="entry-item">
+                    <span class="entry-source">${e.source}</span>
+                    <span class="entry-date">${e.date || "—"}</span>
+                    <span class="entry-amount">৳${e.amount.toLocaleString()}</span>
+                    <button class="entry-remove" onclick="removeIrregular(${i})">✕</button>
+                </div>`).join("");
+        }
+
+        function updateSummary() {
+            const irr   = irregularEntries.reduce((s, e) => s + e.amount, 0);
+            const total = fixedIncome + irr;
+            document.getElementById("fixedDisplay").textContent   = "৳" + fixedIncome.toLocaleString();
+            document.getElementById("irregularTotal").textContent  = "৳" + irr.toLocaleString();
+            document.getElementById("totalIncome").textContent     = "৳" + total.toLocaleString();
+        }
+
+        function renderCategories() {
+            document.getElementById("categoryGrid").innerHTML = categories.map((c, i) => `
+                <div class="cat-card">
+                    <div class="cat-name">${c.name}</div>
+                    <label class="ib-label">Budget Limit (৳)</label>
+                    <input class="ib-input" type="number" placeholder="0" value="${c.limit || ""}"
+                        onchange="updateLimit(${i}, this.value)" min="0">
+                </div>`).join("");
+        }
+
+        function updateLimit(i, val) {
+            categories[i].limit = parseFloat(val) || 0;
+        }
+
+        function addCustomCategory() {
+            const name  = document.getElementById("customCatName").value.trim();
+            const limit = parseFloat(document.getElementById("customCatLimit").value) || 0;
+            if (!name) return;
+            categories.push({ name, limit, spent: 0 });
+            document.getElementById("customCatName").value  = "";
+            document.getElementById("customCatLimit").value = "";
+            renderCategories();
+        }
+
+        renderCategories();
+    </script>
+</body>
+</html>

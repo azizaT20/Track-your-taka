@@ -1,0 +1,551 @@
+@import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+/* ── Reset ── */
+*, *::before, *::after {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* ── Base ── */
+body {
+    background: rgb(241, 236, 218);
+    font-family: system-ui, -apple-system, sans-serif;
+    color: rgb(67, 91, 77);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ── Container ── */
+.container {
+    min-height: 100vh;
+    width: 100%;
+    background: rgb(241, 236, 218);
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+}
+
+/* ── Floating decorations ── */
+.floating-deco {
+    position: fixed;
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+    animation: floatNote 8s ease-in-out infinite;
+}
+.floating-deco.f1 { left: 4%;   top: 12%;    animation-delay: 0s;    animation-duration: 7s;   font-size: 90px;  }
+.floating-deco.f2 { right: 6%;  top: 22%;    animation-delay: 1.5s;  animation-duration: 9s;   font-size: 130px; }
+.floating-deco.f3 { left: 8%;   bottom: 22%; animation-delay: 3s;    animation-duration: 8s;   font-size: 150px; }
+.floating-deco.f4 { right: 4%;  bottom: 28%; animation-delay: 0.8s;  animation-duration: 10s;  font-size: 100px; }
+.floating-deco.f5 { left: 48%;  top: 4%;     animation-delay: 2s;    animation-duration: 7.5s; font-size: 98px;  }
+.floating-deco.f6 { left: 22%;  top: 50%;    animation-delay: 4s;    animation-duration: 9s;   font-size: 94px;  }
+
+@keyframes floatNote {
+    0%, 100% { transform: translateY(0)     rotate(-6deg); }
+    50%       { transform: translateY(-22px) rotate(6deg);  }
+}
+
+nav {
+    width: 90%;
+    margin: 0 auto;
+    padding-top: 10px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul {
+    display: flex;
+    list-style-type: none;
+}
+
+nav ul li {
+    margin: 0%;
+    padding: 10px;
+}
+
+nav ul li a {
+    text-decoration: wavy;
+    padding: 0.2px, 4px;
+    font-size: 25px;
+    font-weight: bolder;
+    color: rgb(67, 91, 77);
+    position: relative;
+    z-index: 1;
+}
+
+nav ul li a::after {
+    content: "";
+    width: 0%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 35px;
+    background-color: rgb(164, 179, 164);
+    z-index: -1;
+    transition: 0.6s;
+
+}
+
+nav ul li a:hover:after {
+    width: 100%;
+
+}
+/* ── Page content wrapper ── */
+.page-content {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 20px 72px;
+}
+
+/* ── Page header ── */
+.page-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.page-header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 65px;
+    letter-spacing: 1px;
+    color: rgb(67, 91, 77);
+    line-height: 1.1;
+    margin-bottom: 6px;
+}
+
+.page-header p {
+    font-size: 25px;
+    color: rgba(136, 144, 99, 0.9);
+    font-weight: 500;
+}
+
+/* ── Stepper ── */
+.stepper {
+    display: flex;
+    align-items: center;
+    margin-bottom: 58px;
+    position: relative;
+    z-index: 5;
+    margin-top: 58px;
+}
+
+.step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.step-dot {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    border: 2px solid rgba(136, 144, 99, 0.4);
+    background: rgb(241, 236, 218);
+    color: rgba(136, 144, 99, 0.7);
+    transition: all 0.3s ease;
+}
+
+.step-dot.active {
+    background: rgb(67, 91, 77);
+    border-color: rgb(67, 91, 77);
+    color: rgb(241, 236, 218);
+}
+
+.step-dot.done {
+    background: rgba(67, 91, 77, 0.15);
+    border-color: rgb(67, 91, 77);
+    color: rgb(67, 91, 77);
+}
+
+.step-label {
+    font-size: 31px;
+    color: rgba(136, 144, 99, 0.7);
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.step-label.active {
+    color: rgb(67, 91, 77);
+    font-weight: 700;
+}
+
+.step-line {
+    width: 64px;
+    height: 2px;
+    background: rgba(136, 144, 99, 0.3);
+    margin: 0 8px 18px;
+    transition: background 0.3s;
+}
+
+.step-line.done {
+    background: rgb(67, 91, 77);
+}
+
+/* ── Step pages ── */
+.step-page {
+    display: none;
+    width: 100%;
+    max-width: 560px;
+    flex-direction: column;
+    align-items: center;
+}
+
+.step-page.active {
+    display: flex;
+}
+
+/* ── Card ── */
+.card {
+    background: rgba(255, 252, 245, 0.92);
+    border-radius: 16px;
+    border: 1px solid rgba(136, 144, 99, 0.25);
+    padding: 30px;
+    width: 100%;
+    box-shadow: 0 4px 20px rgba(67, 91, 77, 0.1);
+}
+
+/* ── Section label ── */
+.section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    color: rgb(67, 91, 77);
+    margin-bottom: 14px;
+}
+
+/* ── Divider ── */
+.divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(136, 144, 99, 0.25);
+    border: none;
+    margin: 20px 0;
+}
+
+/* ── Field grid ── */
+.field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.field-grid.single {
+    grid-template-columns: 1fr;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(67, 91, 77, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.field input,
+.field select {
+    height: 44px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(136, 144, 99, 0.35);
+    background: rgb(241, 236, 218);
+    padding: 0 14px;
+    font-size: 15px;
+    color: rgb(67, 91, 77);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: rgb(67, 91, 77);
+    box-shadow: 0 0 0 3px rgba(67, 91, 77, 0.12);
+}
+
+.field input::placeholder {
+    color: rgba(136, 144, 99, 0.6);
+}
+
+/* ── Currency row ── */
+.currency-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.currency-symbol {
+    font-size: 20px;
+    color: rgb(67, 91, 77);
+    font-weight: 900;
+    font-family: 'Bebas Neue', sans-serif;
+    min-width: 18px;
+}
+
+.currency-row input {
+    flex: 1;
+}
+
+/* ── Buttons ── */
+.btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.btn {
+    height: 48px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px;
+    transition: all 0.2s ease;
+    flex: 1;
+}
+
+.btn-primary {
+    background: rgb(67, 91, 77);
+    color: rgb(165, 160, 143);
+}
+
+.btn-primary:hover {
+    background: rgb(50, 70, 58);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(67, 91, 77, 0.3);
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: rgb(67, 91, 77);
+    border: 1.5px solid rgba(136, 144, 99, 0.4);
+}
+
+.btn-secondary:hover {
+    border-color: rgb(67, 91, 77);
+    background: rgba(67, 91, 77, 0.06);
+}
+
+/* ── Account chips (step 2) ── */
+.account-intro {
+    font-size: 14px;
+    color: rgba(136, 144, 99, 0.9);
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+.account-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.acc-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(136, 144, 99, 0.3);
+    background: rgb(241, 236, 218);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+}
+
+.acc-chip:hover {
+    border-color: rgb(67, 91, 77);
+    background: rgba(67, 91, 77, 0.06);
+}
+
+.acc-chip.selected {
+    border-color: rgb(67, 91, 77);
+    background: rgba(67, 91, 77, 0.1);
+}
+
+.acc-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.acc-text { flex: 1; min-width: 0; }
+
+.acc-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgb(67, 91, 77);
+}
+
+.acc-type {
+    font-size: 11px;
+    color: rgba(136, 144, 99, 0.8);
+}
+
+.acc-chip.selected .acc-name {
+    color: rgb(50, 70, 58);
+}
+
+.check-mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgb(67, 91, 77);
+    color: rgb(241, 236, 218);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.2s, transform 0.2s;
+    flex-shrink: 0;
+}
+
+.acc-chip.selected .check-mark {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ── Balance input rows ── */
+.selected-accounts { margin-bottom: 8px; }
+
+.acc-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgb(241, 236, 218);
+    border: 1px solid rgba(136, 144, 99, 0.3);
+    margin-bottom: 8px;
+    animation: slideIn 0.25s ease;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.acc-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgb(67, 91, 77);
+    min-width: 84px;
+    white-space: nowrap;
+}
+
+.acc-input-row .bal-symbol {
+    font-size: 16px;
+    color: rgba(136, 144, 99, 0.9);
+    font-weight: 700;
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.acc-input-row input {
+    flex: 1;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid rgba(136, 144, 99, 0.3);
+    background: rgba(255, 252, 245, 0.9);
+    padding: 0 10px;
+    font-size: 14px;
+    color: rgb(67, 91, 77);
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.acc-input-row input:focus {
+    border-color: rgb(67, 91, 77);
+}
+
+/* ── Summary / Done screen ── */
+.finish-msg {
+    text-align: center;
+    padding: 12px 0 4px;
+}
+
+.finish-msg .big-tick { font-size: 48px; margin-bottom: 10px; }
+
+.finish-msg h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 1px;
+    color: rgb(67, 91, 77);
+    margin-bottom: 4px;
+}
+
+.finish-msg p {
+    font-size: 14px;
+    color: rgba(136, 144, 99, 0.9);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(136, 144, 99, 0.2);
+    font-size: 14px;
+}
+
+.summary-row:last-of-type { border-bottom: none; }
+.summary-key { color: rgba(136, 144, 99, 0.85); }
+.summary-val { font-weight: 700; color: rgb(67, 91, 77); }
+
+.summary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.s-chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(67, 91, 77, 0.12);
+    color: rgb(67, 91, 77);
+    font-weight: 600;
+}
+
+/* ── Responsive ── */
+@media (max-width: 500px) {
+    .field-grid        { grid-template-columns: 1fr; }
+    .account-options   { grid-template-columns: 1fr; }
+    .card              { padding: 20px; }
+    .step-line         { width: 36px; }
+    .page-header h1    { font-size: 38px; }
+}
