@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Finances </title>
+    <link rel="stylesheet" href="/static/finances.css">
+    <style>
+        /* bigger fonts throughout */
+.edit-field label {
+    font-size: 16px;  /* was 13px */
+}
+
+.edit-field input {
+    font-size: 25px;  /* was 17px */
+}
+
+.edit-card h2 {
+    font-size: 28px;  /* was 22px */
+}
+
+.save-btn {
+    font-size: 25px;  /* was 17px */
+}
+
+.msg {
+    font-size:  20px;  /* was 14px */
+}
+
+.acc-name {
+    font-size: 20px;  /* was 16px */
+}
+
+.acc-bal-input {
+    font-size: 25px;  /* was 16px */
+}
+        .edit-card {
+            background: rgba(216,208,188,0.6);
+            border: 1px solid rgba(136,144,99,0.28);
+            border-radius: 14px;
+            padding: 28px 32px;
+            margin-bottom: 20px;
+            width: 1000px;
+        }
+        .edit-card h2 {
+           
+            color: rgb(67,91,77); margin-bottom: 18px;
+        }
+        .edit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .edit-field { display: flex; flex-direction: column; gap: 6px; }
+        .edit-field label {
+           
+            color: rgba(136,144,99,0.9);
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .edit-field input {
+            padding: 12px 16px; border-radius: 10px;
+            border: 2px solid rgba(136,144,99,0.35);
+            background: rgba(241,236,218,0.8);
+            color: rgb(67,91,77); font-size: 17px;
+            font-family: serif; outline: none;
+        }
+        .edit-field input:focus { border-color: rgb(67,91,77); }
+        .edit-field span {
+          
+            color: rgba(136,144,99,0.9);
+            margin-top: 2px;
+        }
+        .save-btn {
+            padding: 13px 28px; border-radius: 10px; border: none;
+            background: rgb(67,91,77); color: rgb(241,236,218);
+           
+            transition: background 0.2s; margin-top: 8px;
+        }
+        .save-btn:hover { background: rgba(50,70,58,1); }
+        .msg { font-size: 14px; font-weight: 700; margin-top: 8px; min-height: 20px; }
+        .msg.ok  { color: rgb(60,120,80); }
+        .msg.err { color: rgb(160,60,60); }
+        .acc-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 0; border-bottom: 1px solid rgba(136,144,99,0.18);
+        }
+        .acc-row:last-child { border-bottom: none; }
+        .acc-name { flex: 1;  color: rgb(67,91,77); }
+        .acc-bal-input {
+            width: 140px; padding: 8px 12px; border-radius: 8px;
+            border: 2px solid rgba(136,144,99,0.35);
+            background: rgba(241,236,218,0.8); color: rgb(67,91,77);
+           
+        }
+        .acc-bal-input:focus { border-color: rgb(67,91,77); }
+        .acc-save-btn {
+            padding: 8px 16px; border-radius: 8px; border: none;
+            background: rgb(67,91,77); color: rgb(241,236,218);
+           
+        }
+        .acc-del-btn {
+            padding: 8px 14px; border-radius: 8px;
+            border: 2px solid rgba(163,80,80,0.4); background: transparent;
+            color: rgb(163,80,80);  cursor: pointer;
+        }
+        .add-acc-row {
+            display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;
+        }
+        .add-acc-row input {
+            flex: 1; min-width: 140px; padding: 10px 14px; border-radius: 8px;
+            border: 2px solid rgba(136,144,99,0.35);
+            background: rgba(241,236,218,0.8); color: rgb(67,91,77);
+            
+        }
+        .divider { border: none; border-top: 1.5px solid rgba(136,144,99,0.28); margin: 8px 0 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <span class="floating-deco f1">৳</span>
+    <span class="floating-deco f2">🪙</span>
+    <span class="floating-deco f3">🪙</span>
+    <span class="floating-deco f4">🪙</span>
+    <span class="floating-deco f5">🪙</span>
+    <span class="floating-deco f6">৳</span>
+
+    <nav>
+        <ul>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/logout">Log out</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-content" style="max-width:640px;margin:0 auto;padding:24px 0 80px">
+
+        <div class="page-header" style="margin-bottom:28px">
+            <h1 style="font-size:50px;font-weight:700;color:rgb(67,91,77)">Edit Your Finances</h1>
+            <p style="font-size:18px;color:rgba(136,144,99,0.9);margin-top:4px">
+                Update your income, debts, or account balances any time.
+            </p>
+        </div>
+        <br>
+
+        <!-- ── Income & obligations card ── -->
+        <div class="edit-card">
+            <h2>Income &amp; obligations</h2>
+            <div class="edit-grid">
+
+                <div class="edit-field">
+                    <label>Monthly income (৳)</label>
+                    <input type="number" id="income" placeholder="e.g. 25000" min="0">
+                    <span id="currentIncome">Current: loading…</span>
+                </div>
+
+                <div class="edit-field">
+                    <label>Liabilities (৳)</label>
+                    <input type="number" id="liabilities" placeholder="e.g. 5000" min="0">
+                </div>
+
+                <div class="edit-field">
+                    <label>Monthly debt payment (৳)</label>
+                    <input type="number" id="debt" placeholder="e.g. 2000" min="0">
+                </div>
+
+                <div class="edit-field">
+                    <label>Note</label>
+                    <input type="text" id="note" placeholder="Any extra detail…">
+                </div>
+
+            </div><!-- /edit-grid -->
+            <button class="save-btn" onclick="saveFinances()">Save changes</button>
+            <div class="msg" id="finMsg"></div>
+        </div><!-- /edit-card -->
+
+        <!-- ── Summary strip ── -->
+        <div class="edit-card" style="padding:20px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+            <div>
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:rgba(136,144,99,0.9)">Monthly income</div>
+                <div style="font-size:28px;font-weight:700;color:rgb(67,91,77)" id="incomeDisplay">—</div>
+            </div>
+            <div>
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:rgba(136,144,99,0.9)">Total account balance</div>
+                <div style="font-size:28px;font-weight:700;color:rgb(67,91,77)" id="totalBalDisplay">—</div>
+            </div>
+            <div>
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:rgba(136,144,99,0.9)">Monthly debt</div>
+                <div style="font-size:28px;font-weight:700;color:rgb(163,80,80)" id="debtDisplay">—</div>
+            </div>
+        </div><!-- /summary strip -->
+
+        <!-- ── Accounts card ── -->
+        <div class="edit-card">
+            <h2>Your accounts</h2>
+            <div id="accountsList"><p style="color:rgba(136,144,99,0.7)">Loading…</p></div>
+
+            <hr class="divider">
+            <div style="font-size:15px;font-weight:700;color:rgb(67,91,77);margin-bottom:10px">Add a new account</div>
+            <div class="add-acc-row">
+                <input type="text"   id="newAccName" placeholder="Account name e.g. bKash">
+                <input type="number" id="newAccBal"  placeholder="Starting balance" min="0">
+                <button class="save-btn" style="margin-top:0;padding:10px 20px" onclick="addAccount()">Add</button>
+            </div>
+            <div class="msg" id="accMsg"></div>
+        </div><!-- /accounts card -->
+
+        <a href="/dashboard" style="color:rgb(67,91,77);font-size:16px;font-weight:700;text-decoration:none">← Back to dashboard</a>
+
+    </div><!-- /page-content -->
+</div><!-- /container -->
+
+<script>
+let financeData = {};
+
+fetch('/my_finances').then(r => r.json()).then(d => {
+    if (!d.setup_done) { window.location.href = '/finances'; return; }
+    financeData = d;
+
+    // fill edit inputs
+    document.getElementById('income').value      = d.income      || '';
+    document.getElementById('liabilities').value = d.liabilities || '';
+    document.getElementById('debt').value        = d.debt        || '';
+    document.getElementById('note').value        = d.note        || '';
+
+    // inline "current" hint under income field
+    document.getElementById('currentIncome').textContent =
+        d.income ? `Current: ৳${Number(d.income).toLocaleString()}` : 'Not set yet';
+
+    // summary strip
+    document.getElementById('incomeDisplay').textContent =
+        d.income ? '৳' + Number(d.income).toLocaleString() : '—';
+
+    const totalBal = (d.accounts || []).reduce((s, a) => s + Number(a.balance), 0);
+    document.getElementById('totalBalDisplay').textContent =
+        '৳' + totalBal.toLocaleString();
+
+    document.getElementById('debtDisplay').textContent =
+        d.debt ? '৳' + Number(d.debt).toLocaleString() : '—';
+
+    renderAccounts(d.accounts || []);
+
+}).catch(() => {
+    document.getElementById('finMsg').textContent = 'Could not load your data.';
+    document.getElementById('finMsg').className = 'msg err';
+});
+
+async function saveFinances() {
+    const msg = document.getElementById('finMsg');
+    const payload = {
+        income:      parseFloat(document.getElementById('income').value)      || null,
+        liabilities: parseFloat(document.getElementById('liabilities').value) || null,
+        debt:        parseFloat(document.getElementById('debt').value)        || null,
+        note:        document.getElementById('note').value.trim() || null
+    };
+    try {
+        const res = await fetch('/update_finances', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        msg.textContent = 'Saved successfully.';
+        msg.className = 'msg ok';
+        // update the summary strip live
+        if (payload.income) {
+            document.getElementById('incomeDisplay').textContent =
+                '৳' + Number(payload.income).toLocaleString();
+            document.getElementById('currentIncome').textContent =
+                'Current: ৳' + Number(payload.income).toLocaleString();
+        }
+        if (payload.debt) {
+            document.getElementById('debtDisplay').textContent =
+                '৳' + Number(payload.debt).toLocaleString();
+        }
+    } catch {
+        msg.textContent = 'Could not save. Try again.';
+        msg.className = 'msg err';
+    }
+}
+
+function renderAccounts(accounts) {
+    const el = document.getElementById('accountsList');
+    if (!accounts.length) {
+        el.innerHTML = '<p style="color:rgba(136,144,99,0.7)">No accounts yet.</p>';
+        return;
+    }
+    el.innerHTML = accounts.map(a => `
+        <div class="acc-row" id="accrow_${a.id}">
+            <div class="acc-name">${a.name}</div>
+            <span style="font-size:13px;color:rgba(136,144,99,0.7);margin-right:4px">৳</span>
+            <input class="acc-bal-input" type="number" id="bal_${a.id}" value="${a.balance}" min="0">
+            <button class="acc-save-btn" onclick="saveAccount(${a.id})">Save</button>
+            <button class="acc-del-btn"  onclick="deleteAccount(${a.id}, '${a.name}')">✕</button>
+        </div>
+    `).join('');
+}
+
+async function saveAccount(id) {
+    const bal = parseFloat(document.getElementById(`bal_${id}`).value);
+    if (isNaN(bal)) return;
+    try {
+        await fetch(`/update_account/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ balance: bal })
+        });
+        showAccMsg('Account updated.', 'ok');
+        // refresh total balance strip
+        refreshTotalBal();
+    } catch {
+        showAccMsg('Could not update.', 'err');
+    }
+}
+
+async function deleteAccount(id, name) {
+    if (!confirm(`Delete account "${name}"?`)) return;
+    await fetch(`/delete_account/${id}`, { method: 'DELETE' });
+    document.getElementById(`accrow_${id}`)?.remove();
+    showAccMsg('Account removed.', 'ok');
+    refreshTotalBal();
+}
+
+async function addAccount() {
+    const name = document.getElementById('newAccName').value.trim();
+    const bal  = parseFloat(document.getElementById('newAccBal').value) || 0;
+    if (!name) { showAccMsg('Enter an account name.', 'err'); return; }
+    try {
+        const res = await fetch('/add_account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ account_name: name, balance: bal })
+        });
+        if (!res.ok) {
+            const d = await res.json();
+            throw new Error(d.detail || 'Error');
+        }
+        document.getElementById('newAccName').value = '';
+        document.getElementById('newAccBal').value  = '';
+        showAccMsg('Account added.', 'ok');
+        fetch('/my_finances').then(r => r.json()).then(d => {
+            renderAccounts(d.accounts || []);
+            const totalBal = (d.accounts || []).reduce((s, a) => s + Number(a.balance), 0);
+            document.getElementById('totalBalDisplay').textContent =
+                '৳' + totalBal.toLocaleString();
+        });
+    } catch(e) {
+        showAccMsg(e.message, 'err');
+    }
+}
+
+function refreshTotalBal() {
+    // re-read all visible balance inputs and sum them
+    const inputs = document.querySelectorAll('.acc-bal-input');
+    let total = 0;
+    inputs.forEach(inp => { total += parseFloat(inp.value) || 0; });
+    document.getElementById('totalBalDisplay').textContent = '৳' + total.toLocaleString();
+}
+
+function showAccMsg(text, type) {
+    const el = document.getElementById('accMsg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+    setTimeout(() => { el.textContent = ''; }, 3000);
+}
+</script>
+</body>
+</html>

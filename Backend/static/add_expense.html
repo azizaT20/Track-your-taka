@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add_expense</title>
+    <link rel="stylesheet" href="/static/dadd_expense.css">
+
+</head>
+<body>
+<div class="container">
+    
+    <span class="floating-deco f1">৳</span>
+    <span class="floating-deco f2">🪙</span>
+    <span class="floating-deco f3">🪙</span>
+    <span class="floating-deco f4">🪙</span>
+    <span class="floating-deco f5">🪙</span>
+    <span class="floating-deco f6">৳</span>
+
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/getstarted">Go Back</a></li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="hi" style="text-align:center">
+            <h1>Add Your Expenses</h1>
+            <p style="font-size:20px;color:rgb(100,120,105);margin-top:6px" id="subTitle">
+                Loading…
+            </p>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="progress-wrap" id="progressWrap" style="display:none">
+            <div class="progress-meta">
+                <span id="progressLabel">0 of 0 filled</span>
+                <button class="change-count-btn" onclick="showPopup()">Change count</button>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+        </div>
+
+        <!-- Summary strip -->
+        <div class="summary-strip" id="summaryStrip" style="display:none">
+            <div class="sum-item">
+                <div class="sum-label">Expenses</div>
+                <div class="sum-value" id="sumCount">0</div>
+            </div>
+            <div class="sum-item">
+                <div class="sum-label">Total amount</div>
+                <div class="sum-value" id="sumTotal">৳0</div>
+            </div>
+            <div class="sum-item">
+                <div class="sum-label">Filled</div>
+                <div class="sum-value" id="sumFilled">0 / 0</div>
+            </div>
+        </div>
+
+        <!-- Expense cards injected here -->
+        <div class="expense-cards-wrap" id="cardsWrap"></div>
+
+        <!-- Submit all -->
+        <button class="submit-all-btn" id="submitAllBtn" style="display:none"
+                onclick="submitAll()">
+            Save all expenses →
+        </button>
+    </div>
+</div>
+
+<!-- Popup -->
+<div class="popup-overlay" id="popupOverlay">
+    <div class="popup-box">
+        <h1>How many expenses?</h1>
+        <p>Pick how many you want to log right now.<br>You can always add more later.</p>
+        <div class="count-row">
+            <button class="count-btn" onclick="changeCount(-1)">−</button>
+            <div class="count-display" id="countDisplay">1</div>
+            <button class="count-btn" onclick="changeCount(1)">+</button>
+        </div>
+        <div class="quick-btns">
+            <button class="quick-btn" onclick="setCount(1)">Just 1</button>
+            <button class="quick-btn" onclick="setCount(3)">3</button>
+            <button class="quick-btn" onclick="setCount(5)">5</button>
+            <button class="quick-btn" onclick="setCount(10)">10</button>
+        </div>
+        <button class="popup-start-btn" onclick="startForms()">
+            Let's go →
+        </button>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let expenseCount = 1;
+let forms = [];
+
+const categories = [
+    { group: '🍽️ Food & Drink', options: [
+        ['bazar','Bazar / Grocery'],['restaurant','Restaurant / Hotel'],
+        ['street_food','Street Food / Fuchka / Chotpoti'],['tea_snacks','Tea Stall / Snacks'],
+        ['pathao_food','Pathao Food / Shohoz Food'],['iftar','Iftar / Sehri']
+    ]},
+    { group: '🚌 Transport', options: [
+        ['rickshaw','Rickshaw / Van'],['cng','CNG / Auto'],['bus','Bus / Local Transport'],
+        ['pathao_ride','Pathao / Uber / Shohoz Ride'],['train','Train Ticket'],
+        ['launch','Launch / Ferry'],['fuel','Fuel / Petrol']
+    ]},
+    { group: '📱 Bills & Recharge', options: [
+        ['mobile_recharge','Mobile Recharge'],['internet','Internet / WiFi Bill'],
+        ['electricity','Electricity Bill'],['gas','Gas Bill'],['water','Water Bill']
+    ]},
+    { group: '🛍️ Shopping', options: [
+        ['clothes','Clothes / Fashion'],['eid_shopping','Eid Shopping'],
+        ['electronics','Electronics / Gadgets'],['cosmetics','Cosmetics / Personal Care'],
+        ['home_items','Home Items / Furniture'],['online_shopping','Online Shopping (Daraz / Chaldal)']
+    ]},
+    { group: '📚 Education', options: [
+        ['coaching','Coaching Center Fee'],['tuition','Tuition Fee'],
+        ['books','Books / Stationery'],['university_fee','University / College Fee'],
+        ['online_course','Online Course']
+    ]},
+    { group: '🏥 Health', options: [
+        ['medicine','Medicine'],['doctor','Doctor / Hospital Visit'],['lab_test','Lab Test / Checkup']
+    ]},
+    { group: '🎬 Entertainment', options: [
+        ['cinema','Cinema / Movie'],['streaming','Netflix / YouTube Premium'],
+        ['games','Games / Apps'],['travel','Travel / Tour (Cox\'s Bazar, Sylhet)']
+    ]},
+    { group: '💸 Payments & Transfers', options: [
+        ['bkash_send','bKash Send Money'],['nagad_send','Nagad Send Money'],
+        ['loan_repay','Loan Repayment'],['family_send','Send to Family'],['rent','House Rent']
+    ]},
+    { group: '🕌 Religion & Charity', options: [
+    ['zakat','Zakat / Sadaqah'],
+    ['mosque','Mosque Donation'],
+    ['puja','Puja'],
+    ['christmas','Christmas'],
+   ['puja','Puja Offering'],
+    ['temple_donation','Temple Donation (Hindu)'],
+    ['vihara_donation','Vihara Donation (Buddhist)'],
+    ['church_donation','Church Donation (Christian)'],
+    ['charity','General Charity / Help Someone']
+]},
+    { group: '🚭 Bad Habits', options: [
+    ['smoking','Smoking'],
+    ['vaping','Vaping'],
+    ['drinking','Drinking / Alcohol'],
+    ['betting','Betting / Gambling'],
+    ['other_bad_habit','Other bad habit']
+]},
+    { group: '📦 Other', options: [
+        ['salon','Salon / Barber'],['laundry','Laundry'],['gift','Gift'],['other','Other']
+    ]}
+];
+
+function buildCategoryOptions() {
+    let html = '<option value="" disabled selected>Select a category</option>';
+    categories.forEach(g => {
+        html += `<optgroup label="${g.group}">`;
+        g.options.forEach(([v, l]) => html += `<option value="${v}">${l}</option>`);
+        html += '</optgroup>';
+    });
+    return html;
+}
+let userAccounts = [];   // [{ name, balance }]
+ 
+async function loadUserAccounts() {
+    try {
+        const res = await fetch('/my_accounts');
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        const data = await res.json();
+        userAccounts = data.accounts || [];
+
+        // add income as a synthetic "Cash" option if no real Cash account exists
+        if (!userAccounts.some(a => a.name.toLowerCase() === 'cash')) {
+            const finRes = await fetch('/my_finances');
+            const fin = await finRes.json();
+            if (fin.setup_done && fin.income > 0) {
+                userAccounts.unshift({ name: 'Cash', balance: fin.income });
+            }
+        }
+    } catch (e) {
+        console.error('Could not load accounts', e);
+        userAccounts = [];
+    }
+}
+ 
+// ── Build payment dropdown from user's real accounts only ─────
+function buildPaymentOptions() {
+    if (userAccounts.length === 0) {
+        return `<option value="" disabled selected>No accounts found — set up finances first</option>`;
+    }
+    let html = '<option value="" disabled selected>Which account?</option>';
+    userAccounts.forEach(acc => {
+        const bal = acc.balance > 0
+            ? ` — ৳${Number(acc.balance).toLocaleString()}`
+            : ' — ৳0';
+        html += `<option value="${acc.name}">${acc.name}${bal}</option>`;
+    });
+    return html;
+}
+ 
+// ── Low-balance check when user picks a payment method ────────
+function checkBalance(selectEl, cardIndex) {
+    const selectedName = selectEl.value;
+    const amtEl = document.getElementById(`amt_${cardIndex}`);
+    const amount = parseFloat(amtEl?.value || 0);
+ 
+    const acc = userAccounts.find(a => a.name === selectedName);
+    if (!acc) return;
+ 
+    if (amount > 0 && acc.balance < amount) {
+        // show inline warning
+        let warnEl = document.getElementById(`warn_${cardIndex}`);
+        if (!warnEl) {
+            warnEl = document.createElement('div');
+            warnEl.id = `warn_${cardIndex}`;
+            warnEl.style.cssText =
+                'color:rgb(160,60,60);font-size:12px;font-weight:700;margin-top:4px';
+            selectEl.parentNode.appendChild(warnEl);
+        }
+        warnEl.textContent =
+            `⚠️ Only ৳${Number(acc.balance).toLocaleString()} in ${acc.name} — not enough for ৳${amount.toLocaleString()}`;
+    } else {
+        const warnEl = document.getElementById(`warn_${cardIndex}`);
+        if (warnEl) warnEl.textContent = '';
+    }
+}
+ 
+// ── Override updateCard to include balance check ──────────────
+const _originalUpdateCard = typeof updateCard === 'function' ? updateCard : null;
+ 
+function updateCard(i) {
+    if (_originalUpdateCard) _originalUpdateCard(i);
+ 
+    // re-check balance after any field change
+    const payEl = document.getElementById(`pay_${i}`);
+    if (payEl && payEl.value) checkBalance(payEl, i);
+}
+ 
+// ── Override buildCards so payment selects use onchange ───────
+//    (The original buildCards already calls buildPaymentOptions()
+//     so the dropdown content is correct. We just need to wire
+//     the onchange for balance checking AFTER cards are built.)
+const _originalBuildCards = typeof buildCards === 'function' ? buildCards : null;
+ 
+function buildCards() {
+    if (_originalBuildCards) _originalBuildCards();
+ 
+    // After cards are in DOM, wire up balance-check on payment selects
+    for (let i = 0; i < expenseCount; i++) {
+        const payEl = document.getElementById(`pay_${i}`);
+        if (payEl) {
+            payEl.addEventListener('change', () => checkBalance(payEl, i));
+        }
+        const amtEl = document.getElementById(`amt_${i}`);
+        if (amtEl) {
+            amtEl.addEventListener('input', () => {
+                const p = document.getElementById(`pay_${i}`);
+                if (p && p.value) checkBalance(p, i);
+            });
+        }
+    }
+}
+ 
+// ── Override submitAll to warn before sending if low balance ──
+const _originalSubmitAll = typeof submitAll === 'function' ? submitAll : null;
+ 
+async function submitAll() {
+    // check all filled expenses for low balance
+    const lowWarnings = [];
+    for (let i = 0; i < expenseCount; i++) {
+        const payName = document.getElementById(`pay_${i}`)?.value;
+        const amount  = parseFloat(document.getElementById(`amt_${i}`)?.value || 0);
+        if (!payName || !amount) continue;
+ 
+        const acc = userAccounts.find(a => a.name === payName);
+        if (acc && acc.balance < amount) {
+            lowWarnings.push(`Expense ${i+1}: ${payName} has ৳${Number(acc.balance).toLocaleString()} but you're spending ৳${amount.toLocaleString()}`);
+        }
+    }
+ 
+    if (lowWarnings.length > 0) {
+        const proceed = confirm(
+            '⚠️ Low balance warning:\n\n' + lowWarnings.join('\n') +
+            '\n\nDo you still want to save these expenses?'
+        );
+        if (!proceed) return;
+    }
+ 
+    if (_originalSubmitAll) await _originalSubmitAll();
+}
+ 
+// ── Load accounts first, THEN show popup ─────────────────────
+window.addEventListener('load', async () => {
+    await loadUserAccounts();
+     fetch('/my_finances').then(r => r.json()).then(d => {
+        if (d.setup_done && d.income > 0) {
+            document.getElementById('subTitle').textContent =
+                `Monthly income: ৳${Number(d.income).toLocaleString()}`;
+        }
+    });
+    showPopup();
+});
+function showPopup() {
+    document.getElementById('popupOverlay').style.display = 'flex';
+}
+
+function changeCount(delta) {
+    expenseCount = Math.max(1, Math.min(20, expenseCount + delta));
+    document.getElementById('countDisplay').textContent = expenseCount;
+    document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+}
+
+function setCount(n) {
+    expenseCount = n;
+    document.getElementById('countDisplay').textContent = n;
+    document.querySelectorAll('.quick-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.textContent) === n || b.textContent === 'Just 1' && n === 1);
+    });
+}
+
+function startForms() {
+    document.getElementById('popupOverlay').style.display = 'none';
+    buildCards();
+}
+
+function buildCards() {
+    const wrap = document.getElementById('cardsWrap');
+    wrap.innerHTML = '';
+    forms = [];
+
+    document.getElementById('subTitle').textContent =
+        `Fill in ${expenseCount} expense${expenseCount > 1 ? 's' : ''} below`;
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('summaryStrip').style.display = 'flex';
+    document.getElementById('submitAllBtn').style.display = 'block';
+    document.getElementById('sumCount').textContent = expenseCount;
+    document.getElementById('sumFilled').textContent = `0 / ${expenseCount}`;
+
+    for (let i = 0; i < expenseCount; i++) {
+        const card = document.createElement('div');
+        card.className = 'expense-card';
+        card.id = `card_${i}`;
+        card.innerHTML = `
+            <div class="card-header">
+                <div class="card-num">
+                    <div class="card-num-badge">${i + 1}</div>
+                    <div class="card-num-label">Expense ${i + 1}</div>
+                </div>
+                <div class="card-status" id="status_${i}">Empty</div>
+            </div>
+            <div class="card-grid">
+                <div class="card-field full">
+                    <label>Category</label>
+                    <select id="cat_${i}" onchange="updateCard(${i})">
+                        ${buildCategoryOptions()}
+                    </select>
+                </div>
+                <div class="card-field">
+                    <label>Amount (৳)</label>
+                    <input type="number" id="amt_${i}" placeholder="e.g. 250" min="0"
+                           oninput="updateCard(${i})">
+                </div>
+                <div class="card-field">
+                    <label>Payment method</label>
+                    <select id="pay_${i}" onchange="updateCard(${i})">
+                        ${buildPaymentOptions()}
+                    </select>
+                </div>
+                <div class="card-field">
+                    <label>Date</label>
+                    <input type="date" id="date_${i}" value="${today()}"
+                           onchange="updateCard(${i})">
+                </div>
+                <div class="card-field">
+                    <label>Note (optional)</label>
+                    <input type="text" id="note_${i}" placeholder="e.g. lunch with friends"
+                           oninput="updateCard(${i})">
+                </div>
+            </div>
+        `;
+        wrap.appendChild(card);
+        forms.push({ filled: false });
+    }
+
+    updateProgress();
+}
+
+function today() {
+    return new Date().toISOString().split('T')[0];
+}
+
+function updateCard(i) {
+    const cat = document.getElementById(`cat_${i}`).value;
+    const amt = document.getElementById(`amt_${i}`).value;
+    const pay = document.getElementById(`pay_${i}`).value;
+    const filled = cat && amt && pay;
+
+    forms[i].filled = !!filled;
+    const statusEl = document.getElementById(`status_${i}`);
+    statusEl.textContent = filled ? 'Ready ✓' : 'Filling…';
+    statusEl.className = 'card-status' + (filled ? ' filled' : '');
+
+    updateProgress();
+    updateSummary();
+}
+
+function updateProgress() {
+    const filled = forms.filter(f => f.filled).length;
+    const pct = forms.length ? Math.round((filled / forms.length) * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent =
+        `${filled} of ${forms.length} filled`;
+}
+
+function updateSummary() {
+    let total = 0;
+    for (let i = 0; i < expenseCount; i++) {
+        const v = parseFloat(document.getElementById(`amt_${i}`)?.value || 0);
+        if (!isNaN(v)) total += v;
+    }
+    document.getElementById('sumTotal').textContent = '৳' + total.toLocaleString();
+    document.getElementById('sumFilled').textContent =
+        `${forms.filter(f => f.filled).length} / ${expenseCount}`;
+}
+
+async function submitAll() {
+    const filled = forms.filter(f => f.filled).length;
+    if (filled === 0) {
+        showToast('⚠️ Fill at least one expense first');
+        return;
+    }
+
+    const expenses = [];
+    for (let i = 0; i < expenseCount; i++) {
+        const cat = document.getElementById(`cat_${i}`)?.value;
+        const amt = document.getElementById(`amt_${i}`)?.value;
+        const pay = document.getElementById(`pay_${i}`)?.value;
+        if (!cat || !amt || !pay) continue;
+        expenses.push({
+            category:       cat,
+            amount:         parseFloat(amt),
+            payment_method: pay,
+            expense_date:   document.getElementById(`date_${i}`)?.value || today(),
+            note:           document.getElementById(`note_${i}`)?.value || ''
+        });
+    }
+
+    const btn = document.getElementById('submitAllBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+        const res = await fetch('/add_expenses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ expenses })
+        });
+
+        if (res.ok) {
+            showToast(`✅ ${expenses.length} expense${expenses.length > 1 ? 's' : ''} saved!`);
+            btn.textContent = '✅ Saved!';
+            setTimeout(() => window.location.href = '/dashboard', 1800);
+        } else if (res.status === 401) {
+            showToast('⚠️ Session expired — logging you in again');
+            setTimeout(() => window.location.href = '/login', 1500);
+        } else {
+            throw new Error('Server error');
+        }
+    } catch (e) {
+        showToast('❌ Something went wrong. Try again.');
+        btn.disabled = false;
+        btn.textContent = 'Save all expenses →';
+    }
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+
+</script>
+</body>
+</html>

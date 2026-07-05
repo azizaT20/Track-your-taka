@@ -1,104 +1,354 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Your Taka</title>
-    <link rel="stylesheet" href="/static/financial.css">
+    <title>Money Management System</title>
+    <link rel="stylesheet" href="/static/finances.css">
+    <style>
+        /* ── Overview specific ── */
+        .overview-hero {
+            background: rgb(67, 91, 77);
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            margin-bottom: 16px;
+            color: rgb(241, 236, 218);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .overview-hero::before {
+            content: '৳';
+            position: absolute;
+            font-size: 160px;
+            font-family: 'Bebas Neue', sans-serif;
+            opacity: 0.07;
+            right: -20px;
+            top: -20px;
+            line-height: 1;
+        }
+        .hero-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+        .hero-amount {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 56px;
+            letter-spacing: 1px;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        .hero-sub {
+            font-size: 13px;
+            opacity: 0.65;
+        }
+
+        /* ── Stat cards row ── */
+        .stat-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: rgba(255, 252, 245, 0.92);
+            border-radius: 12px;
+            border: 1px solid rgba(136, 144, 99, 0.2);
+            padding: 18px;
+        }
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: rgba(136, 144, 99, 0.85);
+            margin-bottom: 6px;
+        }
+        .stat-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 26px;
+            color: rgb(67, 91, 77);
+            letter-spacing: 0.5px;
+        }
+        .stat-value.red { color: #c0392b; }
+        .stat-value.gold { color: #b7860a; }
+
+        /* ── Account list card ── */
+        .section-card {
+            background: rgba(255, 252, 245, 0.92);
+            border-radius: 16px;
+            border: 1px solid rgba(136, 144, 99, 0.2);
+            padding: 20px 24px;
+            width: 100%;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 12px rgba(67, 91, 77, 0.06);
+        }
+        .section-card-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 16px;
+            letter-spacing: 1.2px;
+            color: rgb(67, 91, 77);
+            margin-bottom: 14px;
+        }
+
+        .account-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(136, 144, 99, 0.15);
+        }
+        .account-row:last-child { border-bottom: none; }
+
+        .acc-row-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .acc-row-info { flex: 1; min-width: 0; }
+        .acc-row-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: rgb(67, 91, 77);
+        }
+        .acc-row-nick {
+            font-size: 12px;
+            color: rgba(136, 144, 99, 0.8);
+        }
+        .acc-row-bal {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            color: rgb(67, 91, 77);
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        /* ── Bar chart ── */
+        .bar-wrap { margin-top: 4px; }
+        .bar-track {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(136, 144, 99, 0.18);
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: rgb(67, 91, 77);
+            transition: width 0.6s ease;
+        }
+
+        /* ── Note box ── */
+        .note-box {
+            background: rgba(136, 144, 99, 0.1);
+            border-left: 3px solid rgba(136, 144, 99, 0.5);
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: rgba(67, 91, 77, 0.85);
+            line-height: 1.5;
+            margin-bottom: 14px;
+            width: 100%;
+        }
+
+        /* ── Done tick header ── */
+        .done-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .done-tick { font-size: 44px; margin-bottom: 6px; }
+        .done-header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 42px;
+            color: rgb(67, 91, 77);
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .done-header p { font-size: 14px; color: rgba(136,144,99,0.9); }
+
+        @media (max-width: 500px) {
+            .stat-row { grid-template-columns: 1fr; }
+            .hero-amount { font-size: 42px; }
+        }
+    </style>
 </head>
-
 <body>
-  
-   
-      
- <div class="container">
-    <!-- floating taka & coin decorations -->
-  <span class="floating-deco f1">৳</span>
-  <span class="floating-deco f2">🪙</span>
-  <span class="floating-deco f3">🪙</span>
-  <span class="floating-deco f4">🪙</span>
-  <span class="floating-deco f5">🪙</span>
-  <span class="floating-deco f6">৳</span>
 
-        
-        <nav>
-            
-            <ul>
-                <li><a href="/static/home.html"> Home</a></li>
-                <li><a href="/static/getstarted.html">Get Started</a></li>
-               
+<div class="container">
 
+    <span class="floating-deco f1">৳</span>
+    <span class="floating-deco f2">🪙</span>
+    <span class="floating-deco f3">🪙</span>
+    <span class="floating-deco f4">🪙</span>
+    <span class="floating-deco f5">🪙</span>
+    <span class="floating-deco f6">৳</span>
 
-            </ul>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/static/finances2.html">Go Back</a></li>
+        </ul>
+    </nav>
 
-        </nav>
- 
- 
-  <div class="page-content">
- 
-    <div class="page-header">
-      <h1>Setup your finances</h1>
-      <p>Takes about 2 minutes — fill in what you know</p>
-    </div>
- 
-    <!-- Stepper -->
-    <div class="stepper">
-      <div class="step-item">
-        <div class="step-dot active" id="dot1">1</div>
-        <div class="step-label active" id="lbl1">Your money</div>
-      </div>
-      <div class="step-line" id="line1"></div>
-      <div class="step-item">
-       <div class="step-dot active" id="dot2">2</div>
-<div class="step-label active" id="lbl2">Accounts</div>
-      </div>
-      <div class="step-line" id="line2"></div>
-      <div class="step-item">
-        <div class="step-dot active" id="dot3">3</div>
-        <div class="step-label active" id="lbl3">Done</div>
-      </div>
-    </div>
- 
-   
-    <div class="step-page active" id="step1">
-      <div class="card">
-        <form id="financeForm">
- 
-          <div class="section-label">Select where your money is </div>
-               <div class="account-options" id="accountOptions"></div>
- 
-        <div class="selected-accounts" id="selectedAccounts"></div>
- 
-        <div class="btn-row">
-          <button
-    type="button"
-    class="btn btn-primary"
-    onclick="window.location.href='/static/finances2.html'">
-     Go Back
-</button>
-          <button
-    type="button"
-    class="btn btn-primary"
-    onclick="window.location.href='/static/finances3.html'">
-    Finish setup ✔
-</button>
+    <div class="page-content">
+
+        <!-- Stepper -->
+        <div class="stepper" style="margin-bottom:20px">
+            <div class="step-item">
+                <div class="step-dot done">✓</div>
+                <div class="step-label">Your money</div>
+            </div>
+            <div class="step-line done"></div>
+            <div class="step-item">
+                <div class="step-dot done">✓</div>
+                <div class="step-label">Accounts</div>
+            </div>
+            <div class="step-line done"></div>
+            <div class="step-item">
+                <div class="step-dot active">3</div>
+                <div class="step-label active">Overview</div>
+            </div>
         </div>
- 
-      </div>
-    </div>
- 
-          <div class="btn-row">
-           
-          </div>
- 
-        </form>
-      </div>
-    </div>
+
+        <div style="width:100%;max-width:560px">
+
+            <!-- Done header -->
+            <div class="done-header">
+                <div class="done-tick"></div>
+                <h1>Your Overview</h1>
+                <p>Here's a snapshot of your financial setup</p>
+            </div>
+
+            <!-- Total savings hero -->
+            <div class="overview-hero" id="heroCard">
+                <div class="hero-label">Total across all accounts</div>
+                <div class="hero-amount" id="heroAmount">৳0</div>
+                <div class="hero-sub" id="heroSub">0 accounts</div>
+            </div>
+
+            <!-- Stat row: income / liabilities / incoming / debt -->
+            <div class="stat-row" id="statRow"></div>
+
+            <!-- Accounts breakdown -->
+            <div class="section-card" id="accountsCard">
+                <div class="section-card-title">Account breakdown</div>
+                <div id="accountsList"></div>
+            </div>
+
+            <!-- Note -->
+            <div id="noteWrap" style="display:none">
+                <div class="note-box" id="noteBox"></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="btn-row" style="max-width:560px;width:100%">
+                <button class="btn btn-secondary"
+                    onclick="window.location.href='/finances2'">
+                    ← Edit accounts
+                </button>
+                <button class="btn btn-primary" onclick="submitAll()">
+                    Save &amp; go to dashboard →
+                </button>
+            </div>
+
+        </div>
+    </div><!-- /page-content -->
+</div><!-- /container -->
+
+<script>
+    const fin = JSON.parse(localStorage.getItem('tyt_finances') || '{}');
+    const SYM = fin.currSym || '৳';
+    const accounts = fin.accounts || [];
+
+    function fmt(n) {
+        return SYM + Number(n || 0).toLocaleString();
+    }
+
+    // ── Hero: total balance ──
+    const totalBal = accounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+    document.getElementById('heroAmount').textContent = fmt(totalBal);
+    document.getElementById('heroSub').textContent = accounts.length + ' account' + (accounts.length !== 1 ? 's' : '');
+
+    // ── Stat cards ──
+    const stats = [
+        { label: 'Monthly income',    value: fin.income,      cls: '' },
+        { label: 'Expected incoming', value: fin.incoming,    cls: 'gold' },
+        { label: 'Liabilities',       value: fin.liabilities, cls: 'red' },
+        { label: 'Debt payment/mo',   value: fin.debt,        cls: 'red' },
+    ];
+    const statRow = document.getElementById('statRow');
+    stats.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'stat-card';
+        card.innerHTML = `
+            <div class="stat-label">${s.label}</div>
+            <div class="stat-value ${s.cls}">${fmt(s.value)}</div>
+        `;
+        statRow.appendChild(card);
+    });
+
+    // ── Accounts list ──
+    const list = document.getElementById('accountsList');
+    if (accounts.length === 0) {
+        list.innerHTML = '<p style="font-size:13px;color:rgba(136,144,99,0.7)">No accounts added.</p>';
+    } else {
+        accounts.forEach(a => {
+            const pct = totalBal > 0 ? Math.round((Number(a.balance) / totalBal) * 100) : 0;
+            const row = document.createElement('div');
+            row.className = 'account-row';
+            row.innerHTML = `
+                <div class="acc-row-icon" style="background:${a.color}22">${a.icon}</div>
+                <div class="acc-row-info">
+                    <div class="acc-row-name">${a.name}</div>
+                    ${a.nickname ? `<div class="acc-row-nick">${a.nickname}</div>` : ''}
+                    <div class="bar-wrap">
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width:${pct}%"></div>
+                        </div>
+                    </div>
                 </div>
+                <div class="acc-row-bal">${fmt(a.balance)}</div>
+            `;
+            list.appendChild(row);
+        });
+    }
 
+    // ── Note ──
+    if (fin.note && fin.note.trim()) {
+        document.getElementById('noteWrap').style.display = 'block';
+        document.getElementById('noteBox').textContent = '📝 ' + fin.note;
+    }
 
+    // ── Submit to backend ──
+    function submitAll() {
+        // POST full payload to FastAPI
+        fetch('/setup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(fin)
+        })
+        .then(res => {
+            if (res.ok) window.location.href = '/dashboard';
+            else alert('Something went wrong. Try again.');
+        })
+        .catch(() => {
+            // If backend not ready yet, just navigate
+            window.location.href = '/dashboard';
+        });
+    }
+</script>
 
 </body>
-
 </html>

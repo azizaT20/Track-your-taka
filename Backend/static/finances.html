@@ -1,137 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Your Taka</title>
-    <link rel="stylesheet" href="/static/financial.css">
+    <title>Track Your Taka — Setup</title>
+    <link rel="stylesheet" href="/static/finances.css">
 </head>
-
 <body>
-  
-   
-      
- <div class="container">
-    <!-- floating taka & coin decorations -->
-  <span class="floating-deco f1">৳</span>
-  <span class="floating-deco f2">🪙</span>
-  <span class="floating-deco f3">🪙</span>
-  <span class="floating-deco f4">🪙</span>
-  <span class="floating-deco f5">🪙</span>
-  <span class="floating-deco f6">৳</span>
 
-        
-        <nav>
-            
-            <ul>
-                <li><a href="/static/home.html"> Home</a></li>
-                <li><a href="/static/getstarted.html">Get Started</a></li>
-               
+<div class="container">
 
+    <span class="floating-deco f1">৳</span>
+    <span class="floating-deco f2">🪙</span>
+    <span class="floating-deco f3">🪙</span>
+    <span class="floating-deco f4">🪙</span>
+    <span class="floating-deco f5">🪙</span>
+    <span class="floating-deco f6">৳</span>
 
-            </ul>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/signup">Go Back</a></li>
+        </ul>
+    </nav>
 
-        </nav>
- 
- 
-  <div class="page-content">
- 
-    <div class="page-header">
-      <h1>Setup your finances</h1>
-      <p>Takes about 2 minutes — fill in what you know</p>
-    </div>
- 
-    <!-- Stepper -->
-    <div class="stepper">
-      <div class="step-item">
-        <div class="step-dot active" id="dot1">1</div>
-        <div class="step-label active" id="lbl1">Your money</div>
-      </div>
-      <div class="step-line" id="line1"></div>
-      <div class="step-item">
-        <div class="step-dot" id="dot2">2</div>
-        <div class="step-label" id="lbl2">Accounts</div>
-      </div>
-      <div class="step-line" id="line2"></div>
-      <div class="step-item">
-        <div class="step-dot" id="dot3">3</div>
-        <div class="step-label" id="lbl3">Done</div>
-      </div>
-    </div>
- 
-    <!-- ═══ STEP 1 : Core finances ═══ -->
-    <div class="step-page active" id="step1">
-      <div class="card">
-        <form id="financeForm">
- 
-          <div class="section-label">Currency &amp; income</div>
-          <div class="field-grid">
-            <div class="field">
-              <label for="currency">Currency</label>
-              <select id="currency" name="currency">
-                <option value="" disabled selected>Select…</option>
-                <option value="bdt">BDT (৳ Taka)</option>
-                <option value="usd">USD ($ Dollar)</option>
-                <option value="eur">EUR (€ Euro)</option>
-                <option value="inr">INR (₹ Rupee)</option>
-                <option value="gbp">GBP (£ Pound)</option>
-              </select>
+    <div class="page-content">
+
+        <div class="page-header">
+            <h1>Setup your finances</h1>
+            <p>Takes about 2 minutes — fill in what you know</p>
+        </div>
+
+        <!-- Stepper -->
+        <div class="stepper">
+            <div class="step-item">
+                <div class="step-dot active">1</div>
+                <div class="step-label active">Your money</div>
             </div>
-            <div class="field">
-              <label for="income">Monthly income</label>
-              <div class="currency-row">
-                <span class="currency-symbol" id="currSym">৳</span>
-                <input type="number" id="income" name="income" placeholder="15,000" min="0">
-              </div>
+            <div class="step-line"></div>
+            <div class="step-item">
+                <div class="step-dot">2</div>
+                <div class="step-label">Accounts</div>
             </div>
-          </div>
- 
-          <div class="divider"></div>
-          <div class="section-label">Savings &amp; obligations</div>
-          <div class="field-grid">
-            
-            <div class="field">
-              <label for="incoming">Expected incoming</label>
-              <input type="number" id="incoming" name="incoming" placeholder="3,000" min="0">
+            <div class="step-line"></div>
+            <div class="step-item">
+                <div class="step-dot">3</div>
+                <div class="step-label">Overview</div>
             </div>
-            <div class="field">
-              <label for="liabilities">Liabilities (what you owe)</label>
-              <input type="number" id="liabilities" name="liabilities" placeholder="2,000" min="0">
+        </div>
+
+        <div class="step-page active">
+            <div class="card">
+                <form id="financeForm" autocomplete="off">
+
+                    <div class="section-label">Currency &amp; income</div>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="currency">Currency</label>
+                            <select id="currency" name="currency">
+                                <option value="" disabled selected>Select…</option>
+                                <option value="bdt">BDT (৳ Taka)</option>
+                                <option value="usd">USD ($ Dollar)</option>
+                                <option value="eur">EUR (€ Euro)</option>
+                                <option value="inr">INR (₹ Rupee)</option>
+                                <option value="gbp">GBP (£ Pound)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="income">Monthly income</label>
+                            <div class="currency-row">
+                                <span class="currency-symbol" id="currSym">৳</span>
+                                <input type="number" id="income" name="income" placeholder="15,000" min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+                    <div class="section-label">Savings &amp; obligations</div>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="savings">Current savings</label>
+                            <input type="number" id="savings" name="savings" placeholder=" eg:5,000" min="0">
+                        </div>
+                        <div class="field">
+                            <label for="incoming">Expected incoming</label>
+                            <input type="number" id="incoming" name="incoming" placeholder="eg:3,000" min="0">
+                        </div>
+                        <div class="field">
+                            <label for="liabilities">Liabilities (what you owe)</label>
+                            <input type="number" id="liabilities" name="liabilities" placeholder=" eg:2,000" min="0">
+                        </div>
+                        <div class="field">
+                            <label for="debt">Monthly debt payment</label>
+                            <input type="number" id="debt" name="debt" placeholder="eg:1,000" min="0">
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+                    <div class="section-label">Note</div>
+                    <div class="field-grid single">
+                        <div class="field">
+                            <input type="text" id="note"  name="note"  autocomplete="off" placeholder="Any extra details…">
+                      
+
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-primary" onclick="goToAccounts()">
+                            Next — set up accounts →
+                        </button>
+                    </div>
+
+                </form>
             </div>
-            <div class="field">
-              <label for="debt">Monthly debt payment</label>
-              <input type="number" id="debt" name="debt" placeholder="1,000" min="0">
-            </div>
-          </div>
- 
-          <div class="divider"></div>
-          <div class="section-label">Note</div>
-          <div class="field-grid single">
-            <div class="field">
-              <input type="text" id="note" name="note" placeholder="Any extra details…">
-            </div>
-          </div>
- 
-          <div class="btn-row">
-           <button type="button" class="btn btn-primary" onclick="goToAccounts()">
-    Next — set up accounts →
-</button>
+        </div>
+
+    </div><!-- /page-content -->
+</div><!-- /container -->
 
 <script>
-function goToAccounts() {
-    window.location.href = "/static/finances2.html";
+    const symMap = { bdt:'৳', usd:'$', eur:'€', inr:'₹', gbp:'£' };
+
+    document.getElementById('currency').addEventListener('change', e => {
+        document.getElementById('currSym').textContent = symMap[e.target.value] || '৳';
+    });
+
+   let storageKey = 'tyt_finances'; // fallback
+
+// find out who's actually logged in first
+fetch('/me')
+    .then(r => r.json())
+    .then(data => {
+        if (data.logged_in) {
+            storageKey = 'tyt_finances_' + data.username;
+        }
+        loadSavedData();
+    });
+
+function loadSavedData() {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    if (saved.currency) {
+        document.getElementById('currency').value = saved.currency;
+        document.getElementById('currSym').textContent = symMap[saved.currency] || '৳';
+    }
+    ['income','savings','incoming','liabilities','debt','note'].forEach(id => {
+        if (saved[id] !== undefined) document.getElementById(id).value = saved[id];
+    });
 }
+
+function goToAccounts() {
+    const currency = document.getElementById('currency').value;
+    if (!currency) { alert('Please select a currency first.'); return; }
+
+    localStorage.setItem(storageKey, JSON.stringify({
+        currency,
+        currSym: symMap[currency],
+        income:      document.getElementById('income').value,
+        savings:     document.getElementById('savings').value,
+        incoming:    document.getElementById('incoming').value,
+        liabilities: document.getElementById('liabilities').value,
+        debt:        document.getElementById('debt').value,
+        note:        document.getElementById('note').value,
+    }));
+
+    window.location.href = '/finances2';
+}
+    
 </script>
-          </div>
- 
-        </form>
-      </div>
-    </div>
-                </div>
-
-
 
 </body>
-
 </html>

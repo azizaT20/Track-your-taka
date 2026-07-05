@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Score — Track Your Taka</title>
+    <link rel="stylesheet" href="/static/pages.css">
+</head>
+<body>
+
+<span class="floating-deco f1">৳</span>
+<span class="floating-deco f2">🪙</span>
+<span class="floating-deco f3">🪙</span>
+<span class="floating-deco f4">🪙</span>
+<span class="floating-deco f5">🪙</span>
+<span class="floating-deco f6">৳</span>
+
+<nav>
+    <span class="nav-greeting" id="greeting">—</span>
+    <ul>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/budget">Budget</a></li>
+        <li><a href="/waste">Waste</a></li>
+        <li><a href="/logout">Log out</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+
+    <div class="page-head">
+        <h1>Financial Health</h1>
+        <p>How well are you managing your money this month?</p>
+    </div>
+    <hr class="divider">
+
+    <!-- Score hero card -->
+    <div class="card">
+        <div class="sec-title">This month's score</div>
+        <div class="score-wrap" id="scoreWrap">
+            <!-- SVG circle injected by JS -->
+            <div id="scoreLeft"></div>
+            <div class="score-factors" id="scoreFactors">
+                <div class="empty">Calculating…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- What affects your score -->
+    <div class="card">
+        <div class="sec-title">How your score is calculated</div>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:4px">
+            <div style="display:flex;gap:14px;align-items:flex-start">
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--green);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0">40</div>
+                <div>
+                    <div style="font-size:15px;font-weight:700">Budget adherence</div>
+                    <div style="font-size:13px;color:var(--muted);margin-top:2px">You earn up to 40 points based on how many of your monthly budgets you stay within. All within budget = full 40 points.</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start">
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">-3</div>
+                <div>
+                    <div style="font-size:15px;font-weight:700">Over-budget categories</div>
+                    <div style="font-size:13px;color:var(--muted);margin-top:2px">Each budget category you've gone over this month deducts 3 points, with no maximum cap.</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start">
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0">-5</div>
+                <div>
+                    <div style="font-size:15px;font-weight:700">Bad habits</div>
+                    <div style="font-size:13px;color:var(--muted);margin-top:2px">Every category marked as a bad habit (smoking, etc.) that you spent on this month deducts 5 points, up to -20 maximum.</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start">
+                <div style="width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0">+20</div>
+                <div>
+                    <div style="font-size:15px;font-weight:700">Spending less than income</div>
+                    <div style="font-size:13px;color:var(--muted);margin-top:2px">If your total spending this month is less than your monthly income, you earn a 20-point bonus.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Score history -->
+    <div class="card">
+        <div class="sec-title">Score this month</div>
+        <div id="historySection"><div class="empty">Loading history…</div></div>
+    </div>
+
+    <!-- Tips -->
+    <div class="card" id="tipsCard" style="display:none">
+        <div class="sec-title">How to improve</div>
+        <div id="tipsList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+
+</div>
+
+<script>
+const SYM = '৳';
+
+fetch('/me').then(r=>r.json()).then(d => {
+    if (!d.logged_in) { window.location.href='/login'; return; }
+    document.getElementById('greeting').textContent =  d.username;
+});
+
+function scoreColor(s) {
+    if (s >= 80) return '#435B4D';
+    if (s >= 55) return '#B8943C';
+    return '#A85050';
+}
+
+function scoreLabel(s) {
+    if (s >= 80) return 'Excellent';
+    if (s >= 65) return 'Good';
+    if (s >= 45) return 'Fair';
+    return 'Needs work';
+}
+
+function buildCircle(score) {
+    const c = scoreColor(score);
+    const r = 70; const cx = 88; const circ = 2*Math.PI*r;
+    const dash = (score/100)*circ;
+    return `
+    <svg width="176" height="176" viewBox="0 0 176 176" class="score-circle-svg">
+        <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="rgba(136,144,99,0.15)" stroke-width="12"/>
+        <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${c}" stroke-width="12"
+            stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${circ/4}"
+            stroke-linecap="round" style="transition:stroke-dasharray 1s ease"/>
+        <text x="${cx}" y="${cx-8}" text-anchor="middle" font-size="38" font-weight="700" fill="${c}" font-family="PT Sans,sans-serif">${score}</text>
+        <text x="${cx}" y="${cx+16}" text-anchor="middle" font-size="13" fill="rgba(136,144,99,0.9)" font-family="PT Sans,sans-serif">${scoreLabel(score)}</text>
+        <text x="${cx}" y="${cx+32}" text-anchor="middle" font-size="11" fill="rgba(136,144,99,0.7)" font-family="PT Sans,sans-serif">out of 100</text>
+    </svg>`;
+}
+
+function buildFactors(b) {
+    const factors = [
+        { name:'Budget adherence', value: b.budget_adherence||0, max:40, color:'var(--green)' },
+        { name:'Under income bonus', value: b.under_income||0,   max:20, color:'var(--gold)'  },
+        { name:'Bad habits',        value: Math.abs(b.bad_habits_penalty||0), max:20, color:'var(--red)', negative:true },
+        { name:'Over-budget categories', value: Math.abs(b.over_budget_penalty||0), max:15, color:'var(--red)', negative:true },
+    ];
+    return factors.map(f => `
+        <div class="factor-row">
+            <div class="factor-name">${f.name}</div>
+            <div class="factor-bar-track">
+                <div class="factor-bar-fill" style="width:${Math.min(100, Math.round((f.value/f.max)*100))}%;background:${f.color}"></div>
+            </div>
+            <div class="factor-value" style="color:${f.color}">${f.negative ? '-' : '+'}${f.value}</div>
+        </div>
+    `).join('');
+}
+
+function buildTips(score, b) {
+    const tips = [];
+    if ((b.budget_adherence||0) < 40) tips.push('Stay within your budgets — every category you control adds up to 40 points.');
+    if ((b.over_budget_categories||0) > 0) {
+        tips.push(`You're over budget in ${b.over_budget_categories} categor${b.over_budget_categories > 1 ? 'ies' : 'y'} — bring spending back under the limit to recover ${b.over_budget_categories * 3} points.`);
+    }
+    if (Math.abs(b.bad_habits_penalty||0) > 0) tips.push('Cut back on flagged bad habits to recover up to 20 points.');
+    if ((b.under_income||0) === 0) tips.push('Spend less than your monthly income to earn a 20-point bonus.');
+    if (tips.length === 0) tips.push('Great work! Keep tracking your expenses to maintain your score.');
+    return tips;
+}
+
+fetch('/health_score').then(r=>r.json()).then(d => {
+    document.getElementById('scoreLeft').innerHTML = buildCircle(d.score);
+    document.getElementById('scoreFactors').innerHTML = buildFactors(d.breakdown||{});
+
+    const tips = buildTips(d.score, d.breakdown||{});
+    if (tips.length) {
+        document.getElementById('tipsCard').style.display = 'block';
+        document.getElementById('tipsList').innerHTML = tips.map(t => `
+            <div style="display:flex;gap:10px;align-items:flex-start">
+                <span style="color:var(--green-mid);font-size:18px;flex-shrink:0">→</span>
+                <span style="font-size:15px">${t}</span>
+            </div>`).join('');
+    }
+
+    document.getElementById('historySection').innerHTML = `
+        <div style="display:flex;align-items:center;gap:16px;padding:16px;background:rgba(241,236,218,0.7);border-radius:10px;border:1px solid var(--border)">
+            <div style="font-size:38px;font-weight:700;color:${scoreColor(d.score)}">${d.score}</div>
+            <div>
+                <div style="font-size:15px;font-weight:700">${scoreLabel(d.score)}</div>
+                <div style="font-size:13px;color:var(--muted)">Calculated today · updates each time you visit</div>
+            </div>
+        </div>
+    `;
+}).catch(() => {
+    document.getElementById('scoreLeft').innerHTML = '<div class="empty">Could not load score.<br>Make sure you have budgets and expenses set up.</div>';
+    document.getElementById('scoreFactors').innerHTML = '';
+    document.getElementById('historySection').innerHTML = '';
+});
+</script>
+</body>
+</html>

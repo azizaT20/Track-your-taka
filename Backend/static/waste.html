@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Detector</title>
+    <link rel="stylesheet" href="/static/pages.css">
+</head>
+<body>
+
+<span class="floating-deco f1">৳</span>
+<span class="floating-deco f2">🪙</span>
+<span class="floating-deco f3">🪙</span>
+<span class="floating-deco f4">🪙</span>
+<span class="floating-deco f5">🪙</span>
+<span class="floating-deco f6">৳</span>
+
+<nav>
+    <span class="nav-greeting" id="greeting">—</span>
+    <ul>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/health">Health Score</a></li>
+        <li><a href="/budget">Budget</a></li>
+        <li><a href="/logout">Log out</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+
+    <div class="page-head">
+        <h1>Waste Detector</h1>
+        <p>Money going out that you might not have noticed.</p>
+    </div>
+    <hr class="divider">
+
+    <!-- Summary strip -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px" id="summaryStrip">
+        <div class="stat-card"><div class="stat-label">Over-budget categories</div><div class="stat-value" id="overCount">—</div></div>
+        <div class="stat-card"><div class="stat-label">Repeated spend flags</div><div class="stat-value" id="repeatCount">—</div></div>
+        <div class="stat-card"><div class="stat-label">Bad habit total</div><div class="stat-value red" id="habitTotal">—</div></div>
+    </div>
+
+    <!-- Over budget -->
+    <div class="card">
+        <div class="sec-title">Over budget this month</div>
+        <div id="overBudgetList"><div class="empty">Loading…</div></div>
+    </div>
+
+    <!-- Repeated small expenses -->
+    <div class="card">
+        <div class="sec-title">Repeated spending (10+ times this month)</div>
+        <div id="repeatedList"><div class="empty">Loading…</div></div>
+    </div>
+
+    <!-- Bad habits -->
+    <div class="card">
+        <div class="sec-title">Bad habit spending</div>
+        <div id="badHabitList"><div class="empty">Loading…</div></div>
+    </div>
+
+    <!-- Advice -->
+    <div class="card" style="background:var(--green-pale)">
+        <div class="sec-title">What to do</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+                <span style="font-size:20px">📉</span>
+                <div><strong>Over-budget categories</strong> — go to <a href="/budget" style="color:var(--green);font-weight:700">Budget</a> and either raise the limit or cut spending in that category.</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start">
+                <span style="font-size:20px">🔁</span>
+                <div><strong>Repeated spending</strong> — small daily purchases add up fast. Try logging them deliberately for one week to see the real monthly cost.</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start">
+                <span style="font-size:20px">⚠️</span>
+                <div><strong>Bad habits</strong> — each one marked in your budget removes 5 points from your health score. Cutting even one makes a visible difference.</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const SYM = '৳';
+function fmt(n) { return SYM + Number(n||0).toLocaleString(); }
+
+fetch('/me').then(r=>r.json()).then(d => {
+    if (!d.logged_in) { window.location.href='/login'; return; }
+    document.getElementById('greeting').textContent =  d.username ;
+});
+
+fetch('/waste_detector').then(r=>r.json()).then(d => {
+    const over    = d.over_budget    || [];
+    const repeated = d.repeated_small || [];
+    const habits  = d.bad_habits     || [];
+
+    // summary strip
+    document.getElementById('overCount').textContent   = over.length;
+    document.getElementById('repeatCount').textContent = repeated.length;
+    const habitSum = habits.reduce((s,h) => s+h.total, 0);
+    document.getElementById('habitTotal').textContent  = habitSum > 0 ? fmt(habitSum) : '৳0';
+
+    // over budget
+    const overEl = document.getElementById('overBudgetList');
+    if (over.length === 0) {
+        overEl.innerHTML = '<div class="empty">All within budget this month. Well done.</div>';
+    } else {
+        overEl.innerHTML = '<div class="waste-grid">' + over.map(o => `
+            <div class="waste-card danger">
+                <div>
+                    <div class="waste-cat">${o.category}</div>
+                    <div class="waste-meta">Budget: ${fmt(o.budget)} · Spent: ${fmt(o.spent)}</div>
+                    <span class="waste-pill over">Over by ${fmt(o.over_by)}</span>
+                </div>
+                <div class="waste-amount" style="color:var(--red)">${fmt(o.spent)}</div>
+            </div>
+        `).join('') + '</div>';
+    }
+
+    // repeated
+    const repEl = document.getElementById('repeatedList');
+    if (repeated.length === 0) {
+        repEl.innerHTML = '<div class="empty">No category logged more than 10 times this month.</div>';
+    } else {
+        repEl.innerHTML = '<div class="waste-grid">' + repeated.map(r => `
+            <div class="waste-card warn">
+                <div>
+                    <div class="waste-cat">${r.category}</div>
+                    <div class="waste-meta">Logged ${r.count} times this month</div>
+                    <span class="waste-pill repeat">Frequent spend</span>
+                </div>
+                <div class="waste-amount" style="color:var(--gold)">${fmt(r.total)}</div>
+            </div>
+        `).join('') + '</div>';
+    }
+
+    // bad habits
+    const habEl = document.getElementById('badHabitList');
+    if (habits.length === 0) {
+        habEl.innerHTML = '<div class="empty">No bad-habit spending detected this month.</div>';
+    } else {
+        habEl.innerHTML = '<div class="waste-grid">' + habits.map(h => `
+            <div class="waste-card">
+                <div>
+                    <div class="waste-cat">${h.category}</div>
+                    <div class="waste-meta">Marked as bad habit in your budget</div>
+                    <span class="waste-pill habit">-5 health score</span>
+                </div>
+                <div class="waste-amount">${fmt(h.total)}</div>
+            </div>
+        `).join('') + '</div>';
+    }
+
+}).catch(() => {
+    ['overBudgetList','repeatedList','badHabitList'].forEach(id => {
+        document.getElementById(id).innerHTML = '<div class="empty">Could not load data. Make sure you have budgets set up.</div>';
+    });
+    document.getElementById('overCount').textContent   = '—';
+    document.getElementById('repeatCount').textContent = '—';
+    document.getElementById('habitTotal').textContent  = '—';
+});
+</script>
+</body>
+</html>

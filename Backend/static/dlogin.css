@@ -1,0 +1,255 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+
+* {
+    padding: 0;
+    margin: 0;
+  
+font-family: 'PT Sans';
+}
+.container {
+    min-height: 100vh;
+    width: 100%;
+    background: rgb(241, 236, 218);
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+}
+
+/* ── Floating decorations ── */
+.floating-deco {
+    position: fixed;
+    opacity: 0.17;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+    animation: floatNote 8s ease-in-out infinite;
+}
+.floating-deco.f1 { left: 4%;   top: 12%;    animation-delay: 0s;    animation-duration: 7s;   font-size: 90px;  }
+.floating-deco.f2 { right: 6%;  top: 22%;    animation-delay: 1.5s;  animation-duration: 9s;   font-size: 130px; }
+.floating-deco.f3 { left: 8%;   bottom: 22%; animation-delay: 3s;    animation-duration: 8s;   font-size: 150px; }
+.floating-deco.f4 { right: 4%;  bottom: 28%; animation-delay: 0.8s;  animation-duration: 10s;  font-size: 100px; }
+.floating-deco.f5 { left: 48%;  top: 4%;     animation-delay: 2s;    animation-duration: 7.5s; font-size: 98px;  }
+.floating-deco.f6 { left: 22%;  top: 50%;    animation-delay: 4s;    animation-duration: 9s;   font-size: 94px;  }
+
+@keyframes floatNote {
+    0%, 100% { transform: translateY(0)     rotate(-6deg); }
+    50%       { transform: translateY(-22px) rotate(6deg);  }
+}
+
+nav {
+    width: 90%;
+    margin: 0 auto;
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+}
+
+nav ul {
+    display: flex;
+    list-style-type: none;
+}
+
+nav ul li {
+    padding: 10px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    font-size: 35px;
+    font-weight: bolder;
+    color: rgb(67, 91, 77);
+    position: relative;
+    z-index: 1;
+}
+
+nav ul li a::after {
+    content: "";
+    width: 0%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 35px;
+    background-color: rgb(164, 179, 164);
+    z-index: -1;
+    transition: 0.6s;
+}
+
+nav ul li a:hover:after {
+    width: 100%;
+}
+.welcome-back {
+    margin-top: 100px;
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    font-family: 'PT Sans';
+    font-size: 50px;
+    font-weight: 600;
+    color: rgb(67, 91, 77);
+    text-align: center;
+   
+
+}
+
+.auth-wrap {
+    margin-top: 30px;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 20px 40px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 500px;
+    background: rgba(216, 208, 188, 0.65);
+    border: 1px solid rgba(136, 144, 99, 0.3);
+    border-radius: 18px;
+    padding: 40px 100px;
+    box-shadow: 0 20px 50px rgba(67, 91, 77, 0.12);
+}
+
+.auth-head {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-head h1 {
+    font-size: 60px;
+    color: rgb(67, 91, 77);
+    line-height: 1;
+}
+
+.auth-head p {
+    font-family:  sans-serif;
+    font-size: 25px;
+    color: rgba(136, 144, 99);
+    margin-top: 20px;
+    font-weight: 600;
+    margin-bottom: 80px;
+}
+
+.field {
+    margin-bottom: 30px;
+}
+
+.field label {
+    display: block;
+    font-family: serif;
+    font-size: 25px;
+    font-weight: 700;
+    color: rgb(67, 91, 77);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 30px;
+}
+
+.field input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: 2px solid rgba(136, 144, 99, 0.4);
+    background: rgba(241, 236, 218, 0.8);
+    color: rgb(67, 91, 77);
+    font-family: 'Pt ', sans-serif;
+    font-size: 20px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.field input:focus {
+    border-color: rgb(67, 91, 77);
+    background: rgb(241, 236, 218);
+}
+
+.field input::placeholder {
+    color: rgba(136, 144, 99, 0.7);
+}
+
+.password-row {
+    display: flex;
+    gap: 8px;
+}
+
+.password-row input {
+    flex: 1;
+}
+
+.toggle-pw {
+    flex: 0 0 auto;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 2px solid rgba(136, 144, 99, 0.4);
+    background: rgba(241, 236, 218, 0.8);
+    color: rgb(67, 91, 77);
+    font-family:  sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.toggle-pw:hover {
+    background-color:  rgba(136, 144, 99);;
+    color :white
+}
+
+.form-error {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgb(163, 78, 58);
+    min-height: 18px;
+    margin-bottom: 8px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 10px;
+    border: none;
+    background: rgb(67, 91, 77);
+    color: rgb(241, 236, 218);
+    font-family:  sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+}
+
+.submit-btn:hover {
+    background: rgba(136, 144, 99);
+    transform: translateY(-1px);
+}
+
+.gotologin {
+    font-family: 'PT Sans';
+    font-size: 35px;
+    font-weight: 600;
+    color: rgb(67, 91, 77);
+    text-align: center;
+    margin-top: 30px;
+}
+
+.gotologin a {
+    color: rgb(67, 91, 77);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+@media (max-width: 500px) {
+    .auth-card {
+        padding: 30px 24px;
+    }
+    .auth-head h1 {
+        font-size: 34px;
+    }
+}

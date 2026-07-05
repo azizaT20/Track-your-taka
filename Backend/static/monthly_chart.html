@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Spending — Money Management System</title>
+    <link rel="stylesheet" href="/static/dmonthly_chart.css">
+</head>
+<body>
+    <div class="container">
+        <span class="floating-deco f1">৳</span>
+        <span class="floating-deco f2">🪙</span>
+        <span class="floating-deco f3">🪙</span>
+        <span class="floating-deco f4">🪙</span>
+        <span class="floating-deco f5">🪙</span>
+        <span class="floating-deco f6">৳</span>
+
+        <nav>
+            <span id="userGreeting" style="font-size:18px;color:rgb(67,91,77);font-weight:700;display:none"></span>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="/budget">Budget</a></li>
+                <li><a href="/health">Health Score</a></li>
+                <li id="logoutLink"><a href="/logout">Log out</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+
+            <div class="page-head">
+                <div class="page-head-row">
+                    <div>
+                        <h1>Monthly Spending</h1>
+                        <p id="monthLabel">Loading this month's breakdown…</p>
+                    </div>
+                    <select id="monthSelect" class="month-select" style="display:none"></select>
+                </div>
+            </div>
+            <hr class="divider">
+
+            <!-- Summary strip -->
+            <div class="summary-row" id="summaryRow" style="display:none">
+                <div class="summary-card">
+                    <div class="summary-label">Total spent</div>
+                    <div class="summary-value" id="totalSpent">৳0</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Categories</div>
+                    <div class="summary-value" id="categoryCount">0</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Top category</div>
+                    <div class="summary-value" id="topCategory">—</div>
+                </div>
+            </div>
+
+            <!-- Chart card -->
+            <div class="chart-card">
+                <div id="chartArea" class="chart-area">
+                    <p class="loading-text">Loading…</p>
+                </div>
+            </div>
+
+            <!-- Breakdown list (exact numbers, easier to scan than bar heights alone) -->
+            <div class="list-card" id="listCard" style="display:none">
+                <h2 class="list-title">Full breakdown</h2>
+                <div id="breakdownList"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const CATEGORY_LABELS = {
+            food: "Food", shopping: "Shopping", travel: "Travel",
+            commute: "Everyday Commute", online_shopping: "Online Shopping",
+            hobbies: "Hobbies", bills: "Bills",
+            smoking: "Smoking", drinking: "Drinking", betting: "Betting",
+            uncategorised: "Uncategorised", Uncategorised: "Uncategorised"
+        };
+
+        const BAR_COLORS = [
+            'rgb(103,130,90)', 'rgb(150,130,90)', 'rgb(180,150,90)',
+            'rgb(120,140,150)', 'rgb(160,110,110)', 'rgb(140,120,160)',
+            'rgb(110,140,120)', 'rgb(170,140,100)'
+        ];
+
+        function labelFor(cat) {
+            return CATEGORY_LABELS[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1).replace(/_/g, ' '));
+        }
+
+        // nav greeting
+        fetch('/me')
+            .then(r => r.json())
+            .then(data => {
+                if (data.logged_in) {
+                    document.getElementById('userGreeting').textContent =  data.username;
+                    document.getElementById('userGreeting').style.display = 'inline';
+                } else {
+                    window.location.href = '/login';
+                }
+            });
+
+        const MONTH_NAMES = ['January','February','March','April','May','June',
+                             'July','August','September','October','November','December'];
+
+        function monthLabelFor(year, month) {
+            return `${MONTH_NAMES[month - 1]} ${year}`;
+        }
+
+        function loadChart(year, month) {
+            const chartArea = document.getElementById('chartArea');
+            chartArea.innerHTML = '<p class="loading-text">Loading…</p>';
+            document.getElementById('summaryRow').style.display = 'none';
+            document.getElementById('listCard').style.display = 'none';
+            document.getElementById('monthLabel').textContent =
+                `Here's where your money went in ${monthLabelFor(year, month)}.`;
+
+            fetch(`/monthly_chart?month=${month}&year=${year}`)
+                .then(r => r.json())
+                .then(res => {
+                    const data = res.data || [];
+
+                    if (data.length === 0) {
+                        chartArea.innerHTML = `
+                            <div class="empty-state">
+                                No expenses logged for ${monthLabelFor(year, month)}.
+                                <a href="/add_expense">Add one →</a>
+                            </div>`;
+                        return;
+                    }
+
+                    const total = data.reduce((sum, d) => sum + d.total, 0);
+                    const maxVal = Math.max(...data.map(d => d.total));
+
+                    document.getElementById('summaryRow').style.display = 'flex';
+                    document.getElementById('totalSpent').textContent = '৳' + Math.round(total).toLocaleString();
+                    document.getElementById('categoryCount').textContent = data.length;
+                    document.getElementById('topCategory').textContent = labelFor(data[0].category);
+
+                    chartArea.innerHTML = `
+                        <div class="bars-wrap">
+                            ${data.map((d, i) => {
+                                const heightPct = Math.max(6, Math.round((d.total / maxVal) * 100));
+                                const color = BAR_COLORS[i % BAR_COLORS.length];
+                                return `
+                                    <div class="bar-col">
+                                        <div class="bar-value">৳${Math.round(d.total).toLocaleString()}</div>
+                                        <div class="bar" style="height:${heightPct}%; background:${color}"></div>
+                                        <div class="bar-label">${labelFor(d.category)}</div>
+                                    </div>`;
+                            }).join('')}
+                        </div>
+                    `;
+
+                    document.getElementById('listCard').style.display = 'block';
+                    document.getElementById('breakdownList').innerHTML = data.map((d, i) => {
+                        const pct = total > 0 ? Math.round((d.total / total) * 100) : 0;
+                        const color = BAR_COLORS[i % BAR_COLORS.length];
+                        return `
+                            <div class="breakdown-row">
+                                <div class="breakdown-left">
+                                    <span class="dot" style="background:${color}"></span>
+                                    <span class="breakdown-cat">${labelFor(d.category)}</span>
+                                </div>
+                                <div class="breakdown-right">
+                                    <span class="breakdown-pct">${pct}%</span>
+                                    <span class="breakdown-amt">৳${Math.round(d.total).toLocaleString()}</span>
+                                </div>
+                            </div>`;
+                    }).join('');
+                })
+                .catch(() => {
+                    chartArea.innerHTML =
+                        '<div class="empty-state">Couldn\'t load your spending data right now.</div>';
+                });
+        }
+
+        // populate the month dropdown from real history, then load the most recent month
+        fetch('/available_months')
+            .then(r => r.json())
+            .then(res => {
+                const months = res.months || [];
+                const select = document.getElementById('monthSelect');
+
+                if (months.length === 0) {
+                    // no history at all yet — just show the current month view
+                    const now = new Date();
+                    loadChart(now.getFullYear(), now.getMonth() + 1);
+                    return;
+                }
+
+                select.innerHTML = months.map(m =>
+                    `<option value="${m.year}-${m.month}">${monthLabelFor(m.year, m.month)}</option>`
+                ).join('');
+                select.style.display = 'inline-block';
+
+                select.addEventListener('change', () => {
+                    const [year, month] = select.value.split('-').map(Number);
+                    loadChart(year, month);
+                });
+
+                // default to the most recent month with data
+                const [firstYear, firstMonth] = select.value.split('-').map(Number);
+                loadChart(firstYear, firstMonth);
+            })
+            .catch(() => {
+                // fall back to current month if the endpoint isn't available yet
+                const now = new Date();
+                loadChart(now.getFullYear(), now.getMonth() + 1);
+            });
+    </script>
+</body>
+</html>

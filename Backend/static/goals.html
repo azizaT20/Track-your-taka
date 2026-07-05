@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goals — Track Your Taka</title>
+    <link rel="stylesheet" href="/static/pages.css">
+</head>
+<body>
+
+<span class="floating-deco f1">৳</span>
+<span class="floating-deco f2">🪙</span>
+<span class="floating-deco f3">🪙</span>
+<span class="floating-deco f4">🪙</span>
+<span class="floating-deco f5">🪙</span>
+<span class="floating-deco f6">৳</span>
+
+<nav>
+    <span class="nav-greeting" id="greeting">—</span>
+    <ul>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/add_expense">+ Expense</a></li>
+        <li><a href="/logout">Log out</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+
+    <div class="page-head">
+        <h1>Your Goals</h1>
+        <p>Set a target, pick a deadline — we'll track the rest.</p>
+    </div>
+    <hr class="divider">
+
+    <!-- Add / edit form -->
+    <div class="card">
+        <div class="sec-title" id="formSectionTitle">New goal</div>
+        <div class="goal-form" id="goalForm">
+            <div>
+                <label for="goalName">Goal name</label>
+                <input type="text" id="goalName" placeholder="e.g. Cox's Bazar trip, New laptop…">
+            </div>
+            <div class="goal-form-grid">
+                <div>
+                    <label for="goalTarget">Target amount (৳)</label>
+                    <input type="number" id="goalTarget" placeholder="e.g. 15000" min="1">
+                </div>
+                <div>
+                    <label for="goalSaved">Already saved (৳)</label>
+                    <input type="number" id="goalSaved" placeholder="0" min="0">
+                </div>
+                <div>
+                    <label for="goalDeadline">Deadline</label>
+                    <input type="date" id="goalDeadline">
+                </div>
+                <div>
+                    <label for="goalNote">Note (optional)</label>
+                    <input type="text" id="goalNote" placeholder="Any extra detail…">
+                </div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <button class="btn-primary" onclick="submitGoal()">Save goal</button>
+                <button class="btn-primary" id="cancelBtn" onclick="cancelEdit()"
+                    style="display:none;background:var(--green-mid);flex:0 0 auto;padding:14px 22px">Cancel</button>
+                <span class="form-msg" id="formMsg"></span>
+            </div>
+        </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Active goals list -->
+    <div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px">
+            <span style="font-size:24px;font-weight:700">Active goals</span>
+            <span id="totalSaved" style="font-size:15px;color:var(--muted);font-weight:700"></span>
+        </div>
+        <div id="goalsList"><div class="empty">Loading…</div></div>
+    </div>
+
+    <!-- Completed goals -->
+    <div id="completedSection" style="display:none">
+        <hr class="divider">
+        <div style="font-size:20px;font-weight:700;margin-bottom:14px">Completed 🎉</div>
+        <div id="completedList"></div>
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SYM = '৳';
+function fmt(n) { return SYM + Number(n||0).toLocaleString(); }
+
+let editingId = null;
+let allGoals = [];
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+fetch('/me').then(r=>r.json()).then(d => {
+    if (!d.logged_in) { window.location.href = '/login'; return; }
+    document.getElementById('greeting').textContent =  d.username ;
+});
+
+function cancelEdit() {
+    editingId = null;
+    document.getElementById('goalName').value = '';
+    document.getElementById('goalTarget').value = '';
+    document.getElementById('goalSaved').value = '';
+    document.getElementById('goalDeadline').value = '';
+    document.getElementById('goalNote').value = '';
+    document.getElementById('formSectionTitle').textContent = 'New goal';
+    document.getElementById('cancelBtn').style.display = 'none';
+    document.getElementById('formMsg').textContent = '';
+}
+
+function startEdit(id) {
+    const g = allGoals.find(x => x.id === id);
+    if (!g) return;
+    editingId = id;
+    document.getElementById('goalName').value     = g.name;
+    document.getElementById('goalTarget').value   = g.target;
+    document.getElementById('goalSaved').value    = g.saved;
+    document.getElementById('goalDeadline').value = g.deadline || '';
+    document.getElementById('goalNote').value     = g.note || '';
+    document.getElementById('formSectionTitle').textContent = 'Edit goal';
+    document.getElementById('cancelBtn').style.display = 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function submitGoal() {
+    const msg = document.getElementById('formMsg');
+    msg.className = 'form-msg';
+    const name     = document.getElementById('goalName').value.trim();
+    const target   = parseFloat(document.getElementById('goalTarget').value);
+    const saved    = parseFloat(document.getElementById('goalSaved').value) || 0;
+    const deadline = document.getElementById('goalDeadline').value;
+    const note     = document.getElementById('goalNote').value.trim();
+
+    if (!name)           { msg.textContent = 'Enter a goal name.'; msg.className='form-msg err'; return; }
+    if (!target || target<=0) { msg.textContent = 'Enter a target amount.'; msg.className='form-msg err'; return; }
+    if (!deadline)       { msg.textContent = 'Pick a deadline.'; msg.className='form-msg err'; return; }
+
+    const payload = { name, target, saved, deadline, note };
+    const url    = editingId ? `/goals/${editingId}` : '/goals';
+    const method = editingId ? 'PUT' : 'POST';
+
+    try {
+        const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error();
+        msg.textContent = editingId ? 'Goal updated.' : 'Goal saved.';
+        msg.className = 'form-msg ok';
+        cancelEdit();
+        loadGoals();
+    } catch {
+        msg.textContent = 'Could not save. Try again.';
+        msg.className = 'form-msg err';
+    }
+}
+
+async function addSaving(id) {
+    const amount = parseFloat(prompt('How much are you adding to this goal today? (৳)'));
+    if (!amount || amount <= 0) return;
+    try {
+        await fetch(`/goals/${id}/save`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount })
+        });
+        showToast('৳' + amount.toLocaleString() + ' added to goal!');
+        loadGoals();
+    } catch { showToast('Could not update.'); }
+}
+
+async function deleteGoal(id) {
+    if (!confirm('Delete this goal?')) return;
+    await fetch(`/goals/${id}`, { method: 'DELETE' });
+    loadGoals();
+}
+
+function renderGoal(g, completed=false) {
+    const pct = g.target > 0 ? Math.min(100, Math.round((g.saved/g.target)*100)) : 0;
+    const left = Math.max(0, g.target - g.saved);
+    const daysLeft = g.deadline ? Math.ceil((new Date(g.deadline)-new Date())/(1000*60*60*24)) : null;
+    const perDay   = daysLeft && daysLeft > 0 && left > 0 ? Math.ceil(left/daysLeft) : null;
+    const overdue  = daysLeft !== null && daysLeft < 0;
+
+    return `
+    <div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">
+            <div>
+                <div style="font-size:20px;font-weight:700">${g.name}</div>
+                ${g.note ? `<div style="font-size:13px;color:var(--muted);margin-top:2px">${g.note}</div>` : ''}
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0">
+                ${!completed ? `<button onclick="addSaving(${g.id})" style="padding:7px 14px;border-radius:8px;border:2px solid var(--border);background:var(--green);color:var(--cream);font-size:13px;font-weight:700;cursor:pointer">+ Save</button>` : ''}
+                ${!completed ? `<button onclick="startEdit(${g.id})" style="padding:7px 14px;border-radius:8px;border:2px solid var(--border);background:transparent;color:var(--green);font-size:13px;font-weight:700;cursor:pointer">Edit</button>` : ''}
+                <button onclick="deleteGoal(${g.id})" class="btn-danger">Delete</button>
+            </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:14px;font-weight:700">${fmt(g.saved)} of ${fmt(g.target)}</span>
+            <span style="font-size:14px;font-weight:700;color:var(--muted)">${pct}%</span>
+        </div>
+        <div class="goal-track" style="height:10px">
+            <div class="goal-fill" style="width:${pct}%;background:${completed?'var(--green-mid)':'var(--green)'}"></div>
+        </div>
+        <div style="display:flex;gap:20px;margin-top:7px;flex-wrap:wrap">
+            ${daysLeft !== null ? `<span style="font-size:12px;color:${overdue?'var(--red)':'var(--muted)'}">
+                ${overdue ? '⚠️ Overdue by '+Math.abs(daysLeft)+' days' : daysLeft+' days left'}
+            </span>` : ''}
+            ${perDay ? `<span style="font-size:12px;color:var(--muted)">Save ${fmt(perDay)}/day to reach goal</span>` : ''}
+            ${left === 0 ? `<span style="font-size:12px;color:var(--green);font-weight:700">✓ Target reached!</span>` : ''}
+        </div>
+    </div>`;
+}
+
+function loadGoals() {
+    fetch('/goals_list').then(r=>r.json()).then(d => {
+        allGoals = d.goals || [];
+        const active    = allGoals.filter(g => (g.saved||0) < g.target);
+        const completed = allGoals.filter(g => (g.saved||0) >= g.target);
+
+        const totalSaved = allGoals.reduce((s,g) => s+(g.saved||0), 0);
+        document.getElementById('totalSaved').textContent =
+            allGoals.length ? 'Total saved: ' + fmt(totalSaved) : '';
+
+        const listEl = document.getElementById('goalsList');
+        listEl.innerHTML = active.length
+            ? active.map(g => renderGoal(g)).join('')
+            : '<div class="empty">No active goals yet. Set one above to start saving.</div>';
+
+        const compSec = document.getElementById('completedSection');
+        if (completed.length) {
+            compSec.style.display = 'block';
+            document.getElementById('completedList').innerHTML = completed.map(g => renderGoal(g, true)).join('');
+        } else {
+            compSec.style.display = 'none';
+        }
+    }).catch(() => {
+        document.getElementById('goalsList').innerHTML = '<div class="empty">Could not load goals.</div>';
+    });
+}
+
+loadGoals();
+</script>
+</body>
+</html>

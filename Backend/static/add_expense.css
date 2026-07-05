@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 * {
     padding: 0;
@@ -6,6 +6,7 @@
     font-family: 'PT Sans', sans-serif;
 }
 
+/* ── Container ── */
 .container {
     min-height: 100vh;
     width: 100%;
@@ -15,89 +16,26 @@
     position: relative;
 }
 
-.wave {
-    position: absolute;
-    width: 300px;
-    opacity: 0.85;
+/* ── Floating decorations ── */
+.floating-deco {
+    position: fixed;
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+    animation: floatNote 8s ease-in-out infinite;
 }
+.floating-deco.f1 { left: 4%;   top: 12%;    animation-delay: 0s;    animation-duration: 7s;   font-size: 90px;  }
+.floating-deco.f2 { right: 6%;  top: 22%;    animation-delay: 1.5s;  animation-duration: 9s;   font-size: 130px; }
+.floating-deco.f3 { left: 8%;   bottom: 22%; animation-delay: 3s;    animation-duration: 8s;   font-size: 150px; }
+.floating-deco.f4 { right: 4%;  bottom: 28%; animation-delay: 0.8s;  animation-duration: 10s;  font-size: 100px; }
+.floating-deco.f5 { left: 48%;  top: 4%;     animation-delay: 2s;    animation-duration: 7.5s; font-size: 98px;  }
+.floating-deco.f6 { left: 22%;  top: 50%;    animation-delay: 4s;    animation-duration: 9s;   font-size: 94px;  }
 
-
-.wave-top {
-    top: 450px;
-    left: -40px;
-    transform-origin: top left;
-    animation: floatTop 6s ease-in-out infinite;
+@keyframes floatNote {
+    0%, 100% { transform: translateY(0)     rotate(-6deg); }
+    50%       { transform: translateY(-22px) rotate(6deg);  }
 }
-
-@keyframes floatTop {
-    0% {
-        transform: rotate(-60deg) translateY(0);
-    }
-
-    50% {
-        transform: rotate(-60deg) translateY(-20px);
-    }
-
-    100% {
-        transform: rotate(-60deg) translateY(0);
-    }
-}
-
-.coin {
-    position: absolute;
-    width: 150px;
-    opacity: 0.95;
-}
-
-.coin-top {
-    top: 220px;
-    left: 170px;
-    animation: floatTop 6s ease-in-out infinite;
-}
-
-
-.coin-bottom {
-    bottom: 80px;
-    right: 180px;
-    transform-origin: bottom right;
-    animation: floatBottom 6s ease-in-out infinite;
-}
-
-@keyframes floatBottom {
-    0% {
-        transform: rotate(25deg) translateY(0);
-    }
-
-    50% {
-        transform: rotate(25deg) translateY(20px);
-    }
-
-    100% {
-        transform: rotate(25deg) translateY(0);
-    }
-}
-
-.wave-bottom {
-    bottom: -40px;
-    right: -40px;
-    transform-origin: bottom right;
-    animation: floatBottom 6s ease-in-out infinite;
-}
-
-@keyframes floatBottom {
-    0% {
-        transform: rotate(25deg) translateY(0);
-    }
-
-    50% {
-        transform: rotate(25deg) translateY(20px);
-    }
-
-    100% {
-        transform: rotate(25deg) translateY(0);
-    }
-}
-
 nav {
     width: 90%;
     margin: 0 auto;
@@ -121,6 +59,7 @@ nav ul li {
 nav ul li a {
     text-decoration: wavy;
     padding: 0.2px, 4px;
+    font: serif;
     font-size: 25px;
     font-weight: bolder;
     color: rgb(67, 91, 77);
@@ -147,80 +86,322 @@ nav ul li a:hover:after {
 
 }
 
-.main-content {
+  /* ── Popup overlay ── */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(38, 52, 44, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .popup-box {
+            background: rgb(241, 236, 218);
+            border-radius: 20px;
+            padding: 36px 32px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(38, 52, 44, 0.25);
+            animation: popIn 0.25s ease;
+            text-align: center;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.88); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+        .popup-icon { font-size: 44px; margin-bottom: 10px; }
+        .popup-box h1 {
+            font-size: 30px;
+            font-weight: 700;
+            color: rgb(40, 60, 45);
+            margin-bottom: 6px;
+        }
+        .popup-box p {
+            font-size: 15px;
+            color: rgb(100, 120, 105);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+        .count-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .count-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 2px solid rgb(40, 60, 45);
+            background: transparent;
+            color: rgb(40, 60, 45);
+            font-size: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .count-btn:hover { background: rgb(40, 60, 45); color: rgb(241, 236, 218); }
+        .count-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: rgb(40, 60, 45);
+            min-width: 60px;
+            line-height: 1;
+        }
+        .quick-btns {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .quick-btn {
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1.5px solid rgb(150, 170, 155);
+            background: transparent;
+            color: rgb(67, 91, 77);
+            font-size: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quick-btn:hover, .quick-btn.active {
+            background: rgb(40, 60, 45);
+            color: rgb(241, 236, 218);
+            border-color: rgb(40, 60, 45);
+        }
+        .popup-start-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: rgb(40, 60, 45);
+            color: rgb(241, 236, 218);
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: 'PT Sans', sans-serif;
+        }
+        .popup-start-btn:hover { background: rgb(25, 40, 30); }
+
+        /* ── Expense cards ── */
+        .expense-cards-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .expense-card {
+            background: rgb(229, 225, 196);
+            border-radius: 18px;
+            padding: 24px 28px;
+            border: 1.5px solid rgb(180, 186, 152);
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(16px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .card-num {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-num-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgb(40, 60, 45);
+            color: rgb(241, 236, 218);
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-num-label {
+            font-size: 20px;
+            font-weight: 700;
+            color: rgb(67, 91, 77);
+        }
+        .card-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgb(180, 190, 160);
+            color: rgb(40, 60, 45);
+        }
+        .card-status.filled {
+            background: rgb(100, 140, 100);
+            color: rgb(230, 245, 230);
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .card-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .card-field.full { grid-column: 1 / -1; }
+        .card-field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: rgb(80, 105, 85);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .card-field input,
+        .card-field select {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 14px;
+            border-radius: 10px;
+            border: 1.5px solid rgb(160, 175, 155);
+            background: rgb(241, 236, 218);
+            color: rgb(40, 60, 45);
+            outline: none;
+            transition: border 0.25s, background 0.25s;
+            font-family: 'PT Sans', sans-serif;
+            box-sizing: border-box;
+        }
+        .card-field input:focus,
+        .card-field select:focus {
+            border-color: rgb(40, 60, 45);
+            background: rgb(248, 245, 228);
+        }
+
+        /* ── Progress bar ── */
+        .progress-wrap {
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto 24px;
+        }
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            color: rgb(67, 91, 77);
+            margin-bottom: 6px;
+        }
+        .progress-track {
+            height: 6px;
+            background: rgb(180, 186, 152);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: rgb(40, 60, 45);
+            border-radius: 3px;
+            transition: width 0.4s ease;
+        }
+
+        /* ── Summary strip ── */
+        .summary-strip {
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto 24px;
+            background: rgb(229, 225, 196);
+            border-radius: 14px;
+            padding: 16px 20px;
+            border: 1.5px solid rgb(180, 186, 152);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .sum-item { text-align: center; }
+        .sum-label { font-size: 11px; font-weight: 700; color: rgb(100, 120, 105); text-transform: uppercase; letter-spacing: 0.5px; }
+        .sum-value { font-size: 20px; font-weight: 700; color: rgb(40, 60, 45); margin-top: 2px; }
+
+        /* ── Submit all btn ── */
+        .submit-all-btn {
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto 60px;
+            display: block;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            background: rgb(40, 60, 45);
+            color: rgb(241, 236, 218);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            font-family: 'PT Sans', sans-serif;
+        }
+        .submit-all-btn:hover { background: rgb(25, 40, 30); transform: translateY(-2px); }
+        .submit-all-btn:disabled { background: rgb(140, 155, 140); cursor: not-allowed; transform: none; }
+
+        /* ── Success toast ── */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgb(40, 60, 45);
+            color: rgb(241, 236, 218);
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            z-index: 9999;
+            transition: transform 0.35s ease;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        .change-count-btn {
+            background: transparent;
+            border: 1.5px solid rgb(150, 170, 155);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: rgb(67, 91, 77);
+            cursor: pointer;
+            font-family: 'PT Sans', sans-serif;
+            transition: all 0.2s;
+        }
+        .change-count-btn:hover { background: rgb(40,60,45); color: rgb(241,236,218); border-color: rgb(40,60,45); }
+
+       .main-content {
     width: 60%;
     margin: 0 auto;
-    padding-top: 20px;
-
+    padding-top: 30px;
+    padding-bottom: 40px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 40px;
-    color: rgb(67, 91, 77);
-    size: 150px;
-
+    gap: 24px;
 }
 
 .hi h1 {
-    font-size: 48px;
+    font-size: 42px;
     font-weight: 700;
-    line-height: 1.2;
-    color: rgb(67, 91, 77);
-    font-weight: bolder;
-}
-
-.expense {
-    width: 420px;
-    margin: 0 auto;
-    z-index: 2;
-    position: relative;
-}
-
-.expense form {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.expense label {
-    font-size: 20px;
-    font-weight: 700;
-    color: rgb(67, 91, 77);
-    margin-top: 10px;
-}
-
-.expense input,
-.expense select {
-    width: 100%;
-    padding: 12px 16px;
-    font-size: 15px;
-    border-radius: 10px;
-    border: 1.5px solid rgb(138, 156, 144);
-    background: rgb(223, 222, 188);
     color: rgb(40, 60, 45);
-    outline: none;
-    transition: border 0.3s;
-}
-
-.expense input:focus,
-.expense select:focus {
-    border-color: rgb(26, 122, 82);
-    background: rgb(179, 185, 138);
-}
-
-.expense button {
-    margin-top: 16px;
-    padding: 13px;
-    border-radius: 10px;
-    border: none;
-    background: rgb(26, 122, 82);
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.3s;
-}
-
-.expense button:hover {
-    background: rgb(15, 90, 55);
 }

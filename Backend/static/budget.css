@@ -1,0 +1,399 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    font-family: serif;
+}
+
+body {
+    background: rgb(241, 236, 218);
+}
+
+.container {
+    min-height: 100vh;
+    width: 100%;
+    background: rgb(241, 236, 218);
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+}
+
+/* ── Floating decorations ── */
+.floating-deco {
+    position: fixed;
+    opacity: 0.20;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+    animation: floatNote 8s ease-in-out infinite;
+}
+.floating-deco.f1 { left: 4%;   top: 12%;    animation-delay: 0s;    animation-duration: 7s;   font-size: 90px;  }
+.floating-deco.f2 { right: 6%;  top: 22%;    animation-delay: 1.5s;  animation-duration: 9s;   font-size: 130px; }
+.floating-deco.f3 { left: 8%;   bottom: 22%; animation-delay: 3s;    animation-duration: 8s;   font-size: 150px; }
+.floating-deco.f4 { right: 4%;  bottom: 28%; animation-delay: 0.8s;  animation-duration: 10s;  font-size: 100px; }
+.floating-deco.f5 { left: 48%;  top: 4%;     animation-delay: 2s;    animation-duration: 7.5s; font-size: 98px;  }
+.floating-deco.f6 { left: 22%;  top: 50%;    animation-delay: 4s;    animation-duration: 9s;   font-size: 94px;  }
+
+@keyframes floatNote {
+    0%, 100% { transform: translateY(0)     rotate(-6deg); }
+    50%       { transform: translateY(-22px) rotate(6deg);  }
+}
+
+/* ── nav (same pattern as home.html) ───────────────────────── */
+nav {
+    width: 90%;
+    margin: 0 auto;
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul {
+    display: flex;
+    list-style-type: none;
+}
+
+nav ul li {
+    padding: 10px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    font-size: 28px;
+    font-weight: bolder;
+    color: rgb(67, 91, 77);
+}
+
+/* ── layout ─────────────────────────────────────────────────── */
+.main-content {
+    width: 60%;
+    min-width: 340px;
+    margin: 0 auto;
+    padding: 20px 0 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+    color: rgb(67, 91, 77);
+}
+
+.page-head h1 {
+    font-size: 52px;
+    font-weight: 700;
+}
+
+.page-head p {
+    font-size: 22px;
+    color: rgba(136, 144, 99);
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+.divider {
+    width: 100%;
+    border: none;
+    border-top: 1.5px solid rgba(136, 144, 99);
+    opacity: 0.3;
+}
+
+/* ── form card ──────────────────────────────────────────────── */
+.budget-form {
+    background: rgba(216, 208, 188, 0.6);
+    border: 1px solid rgba(136, 144, 99, 0.3);
+    border-radius: 14px;
+    padding: 32px;
+}
+
+.field-block {
+    margin-bottom: 28px;
+}
+
+.field-label {
+    font-size: 20px;
+    font-weight: 700;
+    color: rgb(67, 91, 77);
+    margin-bottom: 12px;
+    display: block;
+}
+
+.field-hint {
+    font-size: 14px;
+    color: rgba(136, 144, 99);
+    font-weight: normal;
+    margin-top: -8px;
+    margin-bottom: 14px;
+}
+
+/* category tags */
+.tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tag-btn {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: 2px solid rgba(136, 144, 99, 0.5);
+    background: rgba(241, 236, 218, 0.7);
+    color: rgb(67, 91, 77);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tag-btn:hover {
+    border-color: rgb(67, 91, 77);
+}
+
+.tag-btn.selected {
+    background: rgb(67, 91, 77);
+    color: rgb(241, 236, 218);
+    border-color: rgb(67, 91, 77);
+}
+
+.tag-btn.bad-habit.selected {
+    background: rgb(109, 163, 58);
+    border-color: rgb(67, 91, 77);
+}
+
+.custom-cat-row {
+    display: none;
+    gap: 10px;
+    margin-top: 14px;
+    align-items: center;
+}
+
+.custom-cat-row.show {
+    display: flex;
+}
+
+.custom-cat-row input[type="text"] {
+    flex: 1;
+}
+
+.bad-habit-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    color: rgba(136, 144, 99);
+    white-space: nowrap;
+}
+
+/* inputs */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 2px solid rgba(136, 144, 99, 0.5);
+    background: rgba(241, 236, 218, 0.7);
+    color: rgb(67, 91, 77);
+    font-size: 18px;
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: rgb(67, 91, 77);
+}
+
+.amount-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 260px;
+}
+
+.currency-sym {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* period selector */
+.period-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.period-btn {
+    padding: 10px 22px;
+    border-radius: 20px;
+    border: 2px solid rgba(136, 144, 99, 0.5);
+    background: rgba(241, 236, 218, 0.7);
+    color: rgb(67, 91, 77);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.period-btn.selected {
+    background: rgba(136, 144, 99);
+    color: rgb(241, 236, 218);
+    border-color: rgba(136, 144, 99);
+}
+
+.custom-dates {
+    display: none;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.custom-dates.show {
+    display: flex;
+}
+
+.custom-dates .date-field {
+    flex: 1;
+}
+
+.date-field label {
+    font-size: 14px;
+    color: rgba(136, 144, 99);
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* notify toggle */
+.notify-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    color: rgb(23, 40, 30);;
+    
+}
+
+/* submit */
+.submit-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 10px;
+    border: none;
+    background: rgb(67, 91, 77);
+    color: rgb(241, 236, 218);
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+    letter-spacing: 1px;
+}
+
+.submit-btn:hover {
+    background: rgba(136, 144, 99);
+}
+
+.form-msg {
+    text-align: center;
+    font-size: 16px;
+    margin-top: 14px;
+    min-height: 20px;
+    font-weight: 700;
+}
+
+.form-msg.error { color:  rgb(67, 91, 77);; }
+.form-msg.success { color: rgb(80, 130, 100); }
+
+/* ── existing budgets list ─────────────────────────────────── */
+.budget-list-title {
+    font-size: 30px;
+    margin-bottom: 4px;
+}
+
+.budget-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.budget-card {
+    background: rgba(216, 208, 188, 0.6);
+    border: 1px solid rgba(136, 144, 99, 0.3);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.budget-card-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.budget-card-cat {
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bad-habit-pill {
+    font-size: 12px;
+    background:  rgb(67, 91, 77);;
+    color: rgb(241, 236, 218);
+    padding: 3px 10px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.budget-card-meta {
+    font-size: 15px;
+    color: rgba(136, 144, 99);
+}
+
+.budget-card-amount {
+    font-size: 26px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.card-action-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 2px solid rgba(136, 144, 99, 0.5);
+    background: rgba(241, 236, 218, 0.7);
+    color: rgb(67, 91, 77);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.card-action-btn:hover {
+    border-color: rgb(67, 91, 77);
+}
+
+.card-action-btn.danger {
+    color:  rgb(67, 91, 77);;
+    border-color:  rgb(23, 40, 30);
+}
+
+.card-action-btn.danger:hover {
+    border-color:  rgb(67, 91, 77);;
+    background: rgb(95, 118, 60);;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(136, 144, 99);
+    font-size: 18px;
+    background: rgba(216, 208, 188, 0.35);
+    border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+    .main-content { width: 90%; }
+    .page-head h1 { font-size: 40px; }
+}

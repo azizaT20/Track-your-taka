@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set Budget — Money Management System</title>
+    <link rel="stylesheet" href="/static/budget.css">
+</head>
+
+<body>
+    <div class="container">
+        <span class="floating-deco f1">৳</span>
+        <span class="floating-deco f2">🪙</span>
+        <span class="floating-deco f3">🪙</span>
+        <span class="floating-deco f4">🪙</span>
+        <span class="floating-deco f5">🪙</span>
+        <span class="floating-deco f6">৳</span>
+
+        <nav>
+            <span id="userGreeting" style="font-size:18px;color:rgb(67,91,77);font-weight:700;display:none"></span>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li id="logoutLink"><a href="/logout">Log out</a></li>
+            </ul>
+        </nav>
+
+        <div class="main-content">
+
+            <div class="page-head">
+                <h1 id="formTitle">Set Your Budget</h1>
+                <p id="formSubtitle">Pick a category, set a limit, and choose how often it resets.</p>
+            </div>
+            <hr class="divider">
+
+            <form class="budget-form" id="budgetForm">
+
+                <!-- category -->
+                <div class="field-block">
+                    <label class="field-label">Category</label>
+                    <div class="tag-grid" id="categoryTags">
+                        <button type="button" class="tag-btn" data-cat="food">Food</button>
+                        <button type="button" class="tag-btn" data-cat="shopping">Shopping</button>
+                        <button type="button" class="tag-btn" data-cat="travel">Travel</button>
+                        <button type="button" class="tag-btn" data-cat="commute">Everyday Commute</button>
+                        <button type="button" class="tag-btn" data-cat="online_shopping">Online Shopping</button>
+                        <button type="button" class="tag-btn" data-cat="hobbies">Hobbies</button>
+                        <button type="button" class="tag-btn" data-cat="bills">Bills</button>
+                        <button type="button" class="tag-btn bad-habit" data-cat="smoking" data-badhabit="1">Smoking</button>
+                      
+                        <button type="button" class="tag-btn" data-cat="custom">+ Other</button>
+                    </div>
+
+                    <div class="custom-cat-row" id="customCatRow">
+                        <input type="text" id="customCatName" placeholder="Name your category, e.g. Gym membership">
+                        <label class="bad-habit-check">
+                            <input type="checkbox" id="customBadHabit">
+                            Count as a bad habit
+                        </label>
+                    </div>
+                    <p class="field-hint" id="mappingHint" style="display:none">
+                        Heads up — custom categories won't auto-match your expenses unless you tag expenses with this exact name, or add it to the category map.
+                    </p>
+                </div>
+
+                <!-- amount -->
+                <div class="field-block">
+                    <label class="field-label">Budget amount</label>
+                    <div class="amount-row">
+                        <span class="currency-sym">৳</span>
+                        <input type="number" id="amount" min="1" step="0.01" placeholder="0.00" required>
+                    </div>
+                </div>
+
+                <!-- period -->
+                <div class="field-block">
+                    <label class="field-label">How often does this reset?</label>
+                    <div class="period-grid" id="periodTags">
+                        <button type="button" class="period-btn" data-period="daily">Daily</button>
+                        <button type="button" class="period-btn selected" data-period="monthly">Monthly</button>
+                        <button type="button" class="period-btn" data-period="yearly">Yearly</button>
+                        <button type="button" class="period-btn" data-period="custom">Custom range</button>
+                    </div>
+
+                    <div class="custom-dates" id="customDates">
+                        <div class="date-field">
+                            <label for="startDate">Start date</label>
+                            <input type="date" id="startDate">
+                        </div>
+                        <div class="date-field">
+                            <label for="endDate">End date</label>
+                            <input type="date" id="endDate">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- notify -->
+                <div class="field-block">
+                    <label class="field-label">Reminders</label>
+                    <label class="notify-row">
+                        <input type="checkbox" id="notifyMe" checked>
+                        Notify me if I haven't logged an expense for this category by the end of the period
+                    </label>
+                </div>
+
+                <div style="display:flex; gap:12px">
+                    <button type="submit" class="submit-btn" id="submitBtn">Save budget</button>
+                    <button type="button" class="submit-btn" id="cancelEditBtn"
+                        style="display:none; background:rgba(136,144,99); flex:0 0 160px">Cancel</button>
+                </div>
+                <p class="form-msg" id="formMsg"></p>
+            </form>
+
+            <hr class="divider">
+
+            <div>
+                <h2 class="budget-list-title">Your active budgets</h2>
+                <p style="color:rgba(136,144,99);margin-bottom:18px">Everything you're currently tracking against.</p>
+                <div class="budget-cards" id="budgetCards">
+                    <p style="color:rgba(136,144,99)">Loading...</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const CATEGORY_LABELS = {
+            food: "Food", shopping: "Shopping", travel: "Travel",
+            commute: "Everyday Commute", online_shopping: "Online Shopping",
+            hobbies: "Hobbies", bills: "Bills"
+          
+        };
+        const PRESET_CATEGORIES = Object.keys(CATEGORY_LABELS);
+
+        let selectedCategory = null;
+        let selectedIsBadHabit = 0;
+        let selectedPeriod = "monthly";
+        let editingBudgetId = null; // null = creating new, otherwise editing existing row
+
+        // nav greeting
+        fetch('/me')
+            .then(r => r.json())
+            .then(data => {
+                if (data.logged_in) {
+                    document.getElementById('userGreeting').textContent =  data.username ;
+                    document.getElementById('userGreeting').style.display = 'inline';
+                } else {
+                    window.location.href = '/login';
+                }
+            });
+
+        // category tag clicks
+        document.querySelectorAll('#categoryTags .tag-btn').forEach(btn => {
+            btn.addEventListener('click', () => selectCategoryTag(btn.dataset.cat));
+        });
+
+        function selectCategoryTag(cat) {
+            document.querySelectorAll('#categoryTags .tag-btn').forEach(b => {
+                b.classList.toggle('selected', b.dataset.cat === cat);
+            });
+            if (cat === 'custom') {
+                selectedCategory = null;
+                document.getElementById('customCatRow').classList.add('show');
+                document.getElementById('mappingHint').style.display = 'block';
+            } else {
+                selectedCategory = cat;
+                const btn = document.querySelector(`#categoryTags [data-cat="${cat}"]`);
+                selectedIsBadHabit = btn && btn.dataset.badhabit ? 1 : 0;
+                document.getElementById('customCatRow').classList.remove('show');
+                document.getElementById('mappingHint').style.display = 'none';
+            }
+        }
+
+        // period clicks
+        document.querySelectorAll('#periodTags .period-btn').forEach(btn => {
+            btn.addEventListener('click', () => selectPeriodTag(btn.dataset.period));
+        });
+
+        function selectPeriodTag(period) {
+            document.querySelectorAll('#periodTags .period-btn').forEach(b => {
+                b.classList.toggle('selected', b.dataset.period === period);
+            });
+            selectedPeriod = period;
+            document.getElementById('customDates').classList.toggle('show', period === 'custom');
+        }
+
+        function resetForm() {
+            document.getElementById('budgetForm').reset();
+            document.querySelectorAll('.tag-btn, .period-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('customCatRow').classList.remove('show');
+            document.getElementById('mappingHint').style.display = 'none';
+            document.getElementById('customDates').classList.remove('show');
+            selectPeriodTag('monthly');
+            selectedCategory = null;
+            editingBudgetId = null;
+            document.getElementById('formTitle').textContent = 'Set Your Budget';
+            document.getElementById('formSubtitle').textContent = 'Pick a category, set a limit, and choose how often it resets.';
+            document.getElementById('submitBtn').textContent = 'Save budget';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+
+        // submit (handles both create and edit — backend upserts by category)
+        document.getElementById('budgetForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msgEl = document.getElementById('formMsg');
+            msgEl.textContent = '';
+            msgEl.className = 'form-msg';
+
+            const amount = parseFloat(document.getElementById('amount').value);
+            const customName = document.getElementById('customCatName').value.trim();
+            const customBadHabit = document.getElementById('customBadHabit').checked;
+
+            let category, isBadHabit;
+            if (!selectedCategory && !customName) {
+                msgEl.textContent = 'Pick a category or name your own.';
+                msgEl.className = 'form-msg error';
+                return;
+            }
+            if (selectedCategory) {
+                category = selectedCategory;
+                isBadHabit = selectedIsBadHabit;
+            } else {
+                category = customName.toLowerCase().replace(/\s+/g, '_');
+                isBadHabit = customBadHabit ? 1 : 0;
+            }
+
+            if (!amount || amount <= 0) {
+                msgEl.textContent = 'Enter a budget amount greater than 0.';
+                msgEl.className = 'form-msg error';
+                return;
+            }
+
+            let startDate, endDate = null;
+            const today = new Date().toISOString().split('T')[0];
+            if (selectedPeriod === 'custom') {
+                startDate = document.getElementById('startDate').value;
+                endDate = document.getElementById('endDate').value;
+                if (!startDate || !endDate) {
+                    msgEl.textContent = 'Pick both a start and end date.';
+                    msgEl.className = 'form-msg error';
+                    return;
+                }
+            } else {
+                startDate = today;
+            }
+
+            const payload = {
+                category: category,
+                custom_name: customName || "",
+                amount: amount,
+                period: selectedPeriod,
+                start_date: startDate,
+                end_date: endDate,
+                is_bad_habit: isBadHabit
+            };
+
+            try {
+                const res = await fetch('/budget', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    let detail = 'Request failed';
+                    try { detail = (await res.json()).detail || detail; } catch (_) {}
+                    throw new Error(detail);
+                }
+                const result = await res.json();
+                msgEl.textContent = result.status === 'updated' ? 'Budget updated.' : 'Budget saved.';
+                msgEl.className = 'form-msg success';
+                resetForm();
+                loadBudgets();
+            } catch (err) {
+                msgEl.textContent = 'Could not save — ' + err.message;
+                msgEl.className = 'form-msg error';
+            }
+        });
+
+        // ── edit / delete on existing budgets ─────────────────────
+        function periodLabel(b) {
+            if (b.period === 'custom') return `${b.start_date} → ${b.end_date}`;
+            return b.period.charAt(0).toUpperCase() + b.period.slice(1);
+        }
+
+        let currentBudgets = [];
+
+        function startEdit(budgetId) {
+            const b = currentBudgets.find(x => x.id === budgetId);
+            if (!b) return;
+
+            editingBudgetId = budgetId;
+
+            if (PRESET_CATEGORIES.includes(b.category)) {
+                selectCategoryTag(b.category);
+            } else {
+                selectCategoryTag('custom');
+                document.getElementById('customCatName').value = b.custom_name || b.category;
+                document.getElementById('customBadHabit').checked = !!b.is_bad_habit;
+            }
+
+            document.getElementById('amount').value = b.amount;
+            selectPeriodTag(b.period);
+            if (b.period === 'custom') {
+                document.getElementById('startDate').value = b.start_date;
+                document.getElementById('endDate').value = b.end_date;
+            }
+
+            document.getElementById('formTitle').textContent = 'Edit Budget';
+            document.getElementById('formSubtitle').textContent = 'Update the amount, category, or reset period below.';
+            document.getElementById('submitBtn').textContent = 'Update budget';
+            document.getElementById('cancelEditBtn').style.display = 'inline-block';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function deleteBudget(budgetId) {
+            if (!confirm('Delete this budget?')) return;
+            try {
+                const res = await fetch(`/budget/${budgetId}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error();
+                loadBudgets();
+            } catch (_) {
+                alert("Couldn't delete this budget — please try again.");
+            }
+        }
+
+        function loadBudgets() {
+            fetch('/budgets')
+                .then(r => r.json())
+                .then(data => {
+                    currentBudgets = data.budgets || [];
+                    const container = document.getElementById('budgetCards');
+                    if (currentBudgets.length === 0) {
+                        container.innerHTML = '<div class="empty-state">No budgets yet. Set one above to start tracking.</div>';
+                        return;
+                    }
+                    container.innerHTML = currentBudgets.map(b => `
+                        <div class="budget-card">
+                            <div class="budget-card-left">
+                                <div class="budget-card-cat">
+                                    ${CATEGORY_LABELS[b.category] || (b.custom_name || b.category)}
+                                    ${b.is_bad_habit ? '<span class="bad-habit-pill">Bad habit</span>' : ''}
+                                </div>
+                                <div class="budget-card-meta">${periodLabel(b)}</div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:16px">
+                                <div class="budget-card-amount">৳${Number(b.amount).toLocaleString()}</div>
+                                <div style="display:flex; gap:8px">
+                                    <button type="button" class="card-action-btn" onclick="startEdit(${b.id})">Edit</button>
+                                    <button type="button" class="card-action-btn danger" onclick="deleteBudget(${b.id})">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                })
+                .catch(() => {
+                    document.getElementById('budgetCards').innerHTML =
+                        '<div class="empty-state">Couldn\'t load your budgets right now.</div>';
+                });
+        }
+
+        loadBudgets();
+    </script>
+</body>
+</html>

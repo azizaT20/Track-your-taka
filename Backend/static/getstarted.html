@@ -4,41 +4,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Your Taka</title>
+    <title>Money Management System</title>
     <link rel="stylesheet" href="/static/getstarted.css">
+
 </head>
 
 <body>
+
     <div class="container">
-        <img class="wave wave-top" src="/static/newtaka.png" alt="taka">
-        <img class="wave wave-bottom" src="/static/newtaka.png" alt="taka">
-        <img class="coin coin-bottom" src="/static/coin.png" alt="coin">
 
-        <img class="coin coin-top" src="/static/coin2.png" alt="coin">
-
+        <span class="floating-deco f1">৳</span>
+        <span class="floating-deco f2">🪙</span>
+        <span class="floating-deco f3">🪙</span>
+        <span class="floating-deco f4">🪙</span>
+        <span class="floating-deco f5">🪙</span>
+        <span class="floating-deco f6">৳</span>
 
         <nav>
-            
             <ul>
-                <li><a href="/"> Home</a></li>
-                
+                <li><a href="/">Home</a></li>
+                <li><a href="/finances3">Go Back</a></li>
             </ul>
-
         </nav>
-        <div class="main-content">
-            <div class="hi">
-                <h1>Get Started</h1>
-                <p></p>
-            </div>
-           <div class="actions">
-    <a href="/add-expense" class="action-btn">Add Expense</a>
-    <a href="/analytics" class="action-btn">Analytics</a>
-    <a href="/goals" class="action-btn">Goals & Savings</a>
-    <a href="/income" class="action-btn">Income & Budget</a>
-</div>
+        <div class="page-content">
 
+            <div class="page-header">
+                <h1>Let's get started</h1>
+                <p>choose the feature you want to enjoy</p>
+            </div>
+            <div class="feature-container">
+                <!--feature1 -->
+                <div class="feature-row">
+
+
+                    <div class="feature-card" onclick="location.href='/goals'">
+                       <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-goal-icon lucide-goal"><path d="M12 13V2l8 4-8 4"/><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29"/><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02"/></svg>
+                       
+                        <h3>Goals</h3>
+                        <p>Create savings goals and track your progress</p>
+                    </div>
+                </div>
+                <div class="feature-row">
+                    
+
+                    <div class="feature-card" onclick="location.href='/budget'">
+                      <svg xmlns="http://www.w3.org/2000/svg"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scroll-icon lucide-scroll"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>
+                        <h3>Budget</h3>
+                        <p>Plan monthly spending and control expenses.</p>
+                    </div>
+                </div>
+                <div class="feature-row">
+
+                   
+
+                    <div class="feature-card" onclick="location.href='/add_expense'">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hand-coins-icon lucide-hand-coins"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg>
+                        <h3>Add Expense</h3>
+                        <p>Record daily expenses and monitor cash flow.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div> <!-- feature-container -->
+    </div> <!-- page-content -->
+</div> <!-- container -->
 </body>
 
 </html>
-
-    

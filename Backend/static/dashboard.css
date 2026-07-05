@@ -1,0 +1,189 @@
+
+        @import url('https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap');
+
+        *, *::before, *::after { box-sizing: border-box; padding: 0; margin: 0; }
+
+        body { background: rgb(241,236,218); font-family: 'PT Sans', serif; color: rgb(67,91,77); }
+
+        /* ── floating deco ── */
+        .floating-deco {
+            position: fixed; opacity: 0.18; pointer-events: none;
+            z-index: 0; user-select: none; animation: floatNote 8s ease-in-out infinite;
+        }
+        .f1{left:4%;top:12%;font-size:90px;animation-delay:0s;animation-duration:7s}
+        .f2{right:6%;top:22%;font-size:130px;animation-delay:1.5s;animation-duration:9s}
+        .f3{left:8%;bottom:22%;font-size:150px;animation-delay:3s;animation-duration:8s}
+        .f4{right:4%;bottom:28%;font-size:100px;animation-delay:0.8s;animation-duration:10s}
+        .f5{left:48%;top:4%;font-size:98px;animation-delay:2s;animation-duration:7.5s}
+        .f6{left:22%;top:50%;font-size:94px;animation-delay:4s;animation-duration:9s}
+        @keyframes floatNote {
+            0%,100%{transform:translateY(0) rotate(-6deg)}
+            50%{transform:translateY(-22px) rotate(6deg)}
+        }
+
+        /* ── nav ── */
+        nav {
+            width: 92%; margin: 0 auto; padding: 14px 0;
+            display: flex; justify-content: space-between; align-items: center;
+            position: relative; z-index: 10;
+        }
+        .nav-greeting { font-size: 30px; font-weight: 700; color: rgb(67,91,77); }
+        nav ul { display: flex; list-style: none; gap: 4px; flex-wrap: wrap; }
+        nav ul li a {
+            text-decoration: none; font-size: 25px; font-weight: 700;
+            color: rgb(67,91,77); padding: 6px 14px; border-radius: 20px;
+            transition: background 0.25s; white-space: nowrap;
+        }
+        nav ul li a:hover { background: rgba(136,144,99,0.18); }
+
+        /* ── page shell ── */
+        .page-wrap {
+            width: 88%; max-width: 1100px; margin: 0 auto;
+            padding: 20px 0 80px; position: relative; z-index: 2;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* ── month header ── */
+        .dash-header {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            flex-wrap: wrap; gap: 8px;
+        }
+        .dash-header h1 { font-size: 40px; font-weight: 700; }
+        .health-badge {
+            font-size: 29px; font-weight: 700; padding: 6px 16px;
+            border-radius: 20px; background: rgba(216,208,188,0.8);
+            border: 1px solid rgba(136,144,99,0.28); color: rgb(67,91,77);
+            cursor: pointer; text-decoration: none; transition: background 0.2s;
+        }
+        .health-badge:hover { background: rgba(136,144,99,0.25); }
+
+        /* ── main dashboard card (like screenshot) ── */
+        .dash-card {
+            background: rgba(216,208,188,0.55);
+            border: 1px solid rgba(136,144,99,0.28);
+            border-radius: 16px; padding: 28px 32px;
+        }
+
+        /* ── stat row: income / spent / saved ── */
+        .stat-row {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: rgba(241,236,218,0.82);
+            border: 1px solid rgba(136,144,99,0.2);
+            border-radius: 10px; padding: 16px 20px;
+        }
+        .stat-label {
+            font-size: 20px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.6px; color: rgba(136,144,99,0.85); margin-bottom: 6px;
+        }
+        .stat-value { font-size: 30px; font-weight: 700; color: rgb(67,91,77); }
+        .stat-value.muted { color: rgba(136,144,99,0.9); }
+        .stat-value.green { color: rgb(60,110,70); }
+        .stat-value.red   { color: rgb(160,60,60); }
+
+        /* ── section label ── */
+        .sec-label {
+            font-size: 20px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.7px; color: rgba(136,144,99,0.85); margin-bottom: 14px;
+        }
+
+        /* ── horizontal bar chart (like screenshot) ── */
+        .bar-chart { display: flex; flex-direction: column; gap: 0; }
+        .bar-outer {
+            display: flex; align-items: flex-end; gap: 0;
+            height: 90px; margin-bottom: 6px;
+        }
+        .bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; padding: 0 3px; }
+        .bar-fill-v {
+            width: 100%; border-radius: 4px 4px 0 0;
+            transition: height 0.6s ease; min-height: 4px;
+        }
+        .bar-col-label {
+            font-size: 17px; color: rgba(136,144,99,0.85);
+            margin-top: 5px; text-align: center; word-break: break-word;
+        }
+        .bar-col-amt {
+            font-size: 17px; font-weight: 700; color: rgb(67,91,77);
+            text-align: center;
+        }
+
+        /* ── divider ── */
+        .divider { border: none; border-top: 1px solid rgba(136,144,99,0.22); margin: 22px 0; }
+
+        /* ── goal bars ── */
+        .goal-item { margin-bottom: 18px; }
+        .goal-item:last-child { margin-bottom: 0; }
+        .goal-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+        .goal-name { font-size: 25px; font-weight: 700; }
+        .goal-pct  { font-size: 21px; font-weight: 700; color: rgba(136,144,99,0.9); }
+        .goal-track { height: 7px; background: rgba(136,144,99,0.2); border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+        .goal-fill  { height: 100%; border-radius: 4px; background: rgb(67,91,77); transition: width 0.7s ease; }
+        .goal-meta  { font-size: 20px; font-weight: 500; color: rgba(75, 86, 29, 0.85); }
+
+        /* ── accounts grid ── */
+        .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 12px; }
+        .acc-card {
+            background: rgba(241,236,218,0.82); border: 1px solid rgba(136,144,99,0.2);
+            border-radius: 10px; padding: 14px 18px;
+        }
+        .acc-card-name {  font-size: 30px; font-weight: 700; color: rgba(72, 83, 26, 0.85); margin-bottom: 4px; }
+        .acc-card-bal  { font-size: 22px; font-weight: 700; color: rgb(67,91,77); }
+        .acc-card-bal.low { color: rgb(160,60,60); }
+
+        /* ── quick action buttons ── */
+        .quick-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .quick-btn {
+            flex: 1; min-width: 140px; padding: 15px 18px;
+            border-radius: 12px; text-align: center;
+            font-size: 30px; font-weight: 700; text-decoration: none;
+            transition: transform 0.15s, background 0.2s;
+            display: block;
+        }
+        .quick-btn:hover { transform: translateY(-2px); }
+        .quick-btn.primary { background: rgb(67,91,77); color: rgb(241,236,218); }
+        .quick-btn.primary:hover { background: rgb(50,70,58); }
+        .quick-btn.secondary {
+            background: rgba(216,208,188,0.8);
+            border: 1px solid rgba(136,144,99,0.28);
+            color: rgb(67,91,77);
+        }
+        .quick-btn.secondary:hover { background: rgba(136,144,99,0.22); }
+
+        /* ── health score mini ── */
+        .health-mini {
+            display: flex; align-items: center; gap: 20px;
+        }
+        .health-circle {
+            width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: 700;
+            border: 4px solid rgba(136,144,99,0.3);
+        }
+        .health-factors { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .hf-row { display: flex; align-items: center; gap: 10px; }
+        .hf-label { font-size: 20px; font-weight: 700; flex: 1; }
+        .hf-bar { width: 100px; height: 6px; background: rgba(136,144,99,0.18); border-radius: 3px; overflow: hidden; }
+        .hf-fill { height: 100%; border-radius: 3px; transition: width 0.6s; }
+        .hf-val { font-size: 17px; font-weight: 700; width: 36px; text-align: right; }
+
+        /* ── empty state ── */
+        .empty { text-align: center; padding: 28px 16px; color: rgba(136,144,99,0.8); font-size: 15px; }
+
+        /* ── toast ── */
+        .toast {
+            position: fixed; bottom: 28px; left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgb(67,91,77); color: rgb(241,236,218);
+            padding: 13px 28px; border-radius: 50px; font-size: 15px; font-weight: 700;
+            z-index: 9999; transition: transform 0.3s ease; white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 700px) {
+            .stat-row { grid-template-columns: 1fr; }
+            .page-wrap { width: 95%; }
+            .dash-card { padding: 18px 16px; }
+        }
+   

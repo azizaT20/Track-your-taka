@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Management System</title>
+    <link rel="stylesheet" href="/static/dashboard.css">
+   
+</head>
+<body>
+
+<span class="floating-deco f1">৳</span>
+<span class="floating-deco f2">🪙</span>
+<span class="floating-deco f3">🪙</span>
+<span class="floating-deco f4">🪙</span>
+<span class="floating-deco f5">🪙</span>
+<span class="floating-deco f6">৳</span>
+
+<nav>
+    <span class="nav-greeting" id="greeting">—</span>
+    <ul>
+        <li><a href="/add_expense">+ Expense</a></li>
+        <li><a href="/goals">Goals</a></li>
+        <li><a href="/budget">Budget</a></li>
+        <li><a href="/monthly_spent">Charts</a></li>
+        <li><a href="/waste">Waste</a></li>
+        <li><a href="/finances_edit">Edit Finances</a></li>
+        <li><a href="/logout">Log out</a></li>
+    </ul>
+</nav>
+
+<div class="page-wrap">
+
+    <div class="dash-header">
+        <h1 id="monthLabel">—</h1>
+        <a class="health-badge" href="/health" id="healthBadge">Health score: —</a>
+    </div>
+
+    <div class="dash-card">
+
+     
+        <div class="stat-row">
+            <div class="stat-card">
+                <div class="stat-label">Income</div>
+                <div class="stat-value" id="incomeVal">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Spent</div>
+                <div class="stat-value muted" id="spentVal">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Saved</div>
+                <div class="stat-value green" id="savedVal">—</div>
+            </div>
+        </div>
+
+     
+        <div class="sec-label">Spending by category</div>
+        <br>
+        <br>
+        <div class="bar-chart" id="barChart">
+            <div class="empty">Loading chart…</div>
+        </div>
+
+        <hr class="divider">
+
+    
+        <div class="sec-label">Active goals</div>
+        <div id="goalsList"><div class="empty">Loading goals…</div></div>
+
+    </div>
+
+    <div class="dash-card">
+        <div class="sec-label">Your accounts</div>
+        <div class="accounts-grid" id="accountsGrid">
+            <div class="empty">Loading accounts…</div>
+        </div>
+    </div>
+
+  
+    <div class="dash-card">
+        <div class="sec-label">Financial health</div>
+        <div class="health-mini" id="healthMini">
+            <div class="empty">Loading score…</div>
+        </div>
+    </div>
+
+    
+    <div class="quick-row">
+        <a href="/add_expense"   class="quick-btn primary">+ Add Expense</a>
+        <a href="/goals"         class="quick-btn secondary">🎯 Goals</a>
+
+        <a href="/waste"         class="quick-btn secondary">🔍 Waste Detector</a>
+        <a href="/budget"        class="quick-btn secondary">📋 Budget</a>
+        <a href="/finances_edit" class="quick-btn secondary">✏️ Edit Finances</a>
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SYM = '৳';
+const BAR_COLORS = ['#435B4D','#6B8C6B','#B8943C','#8A7B5A','#A85050','#5A7A8A','#7A6B8A','#4A8A6B'];
+
+function fmt(n) { return SYM + Number(n||0).toLocaleString(); }
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function scoreColor(s) {
+    if (s >= 80) return 'rgb(60,110,70)';
+    if (s >= 55) return 'rgb(180,148,60)';
+    return 'rgb(160,60,60)';
+}
+
+// ── Month label ──
+const now = new Date();
+document.getElementById('monthLabel').textContent =
+    now.toLocaleString('default',{month:'long'}) + ' ' + now.getFullYear();
+
+// ── Greeting + auth check ──
+fetch('/me').then(r=>r.json()).then(d => {
+    if (!d.logged_in) { window.location.href='/login'; return; }
+    document.getElementById('greeting').textContent = 'Welcome ' + d.username ;
+});
+
+// ── Account status: income, spent, saved, accounts ──
+function loadAccountStatus() {
+    fetch('/account_status').then(r=>r.json()).then(d => {
+        const income = d.income || 0;
+        const spent  = d.month_total || 0;
+        const saved  = Math.max(0, income - spent);
+
+        document.getElementById('incomeVal').textContent = fmt(income);
+        document.getElementById('spentVal').textContent  = fmt(spent);
+        document.getElementById('savedVal').textContent  = fmt(saved);
+
+        // colour spent red if over income
+        document.getElementById('spentVal').className =
+            'stat-value ' + (spent > income ? 'red' : 'muted');
+
+        // accounts grid
+        const grid = document.getElementById('accountsGrid');
+        const accounts = d.accounts || [];
+        if (!accounts.length) {
+            grid.innerHTML = '<div class="empty">No accounts set up yet. <a href="/finances_edit" style="color:rgb(67,91,77);font-weight:700">Add one →</a></div>';
+        } else {
+            grid.innerHTML = accounts.map(a => `
+                <div class="acc-card">
+                    <div class="acc-card-name">${a.name}</div>
+                    <div class="acc-card-bal ${a.balance < 0 ? 'low' : ''}">${fmt(a.balance)}</div>
+                </div>
+            `).join('');
+        }
+    }).catch(() => {
+        document.getElementById('incomeVal').textContent = '—';
+        document.getElementById('spentVal').textContent  = '—';
+        document.getElementById('savedVal').textContent  = '—';
+    });
+}
+
+function loadChart() {
+    const container = document.getElementById('barChart');
+    fetch('/monthly_chart').then(async r => {
+        if (!r.ok) {
+            const body = await r.json().catch(() => ({}));
+            throw new Error(`HTTP ${r.status}: ${body.detail || 'request failed'}`);
+        }
+        return r.json();
+    }).then(d => {
+        if (!d.data || d.data.length === 0) {
+            container.innerHTML = '<div class="empty">No expenses logged this month yet. <a href="/add_expense" style="color:rgb(67,91,77);font-weight:700">Add one →</a></div>';
+            return;
+        }
+        const max = Math.max(...d.data.map(x => x.total));
+        const maxH = 80;
+        const barsHtml = d.data.slice(0,8).map((item, i) => {
+            const h = Math.max(4, Math.round((item.total / max) * maxH));
+            return `
+            <div class="bar-col">
+                <div class="bar-col-amt">${fmt(item.total)}</div>
+                <div class="bar-fill-v" style="height:${h}px;background:${BAR_COLORS[i%BAR_COLORS.length]}"></div>
+                <div class="bar-col-label">${item.category}</div>
+            </div>`;
+        }).join('');
+        container.innerHTML = `<div class="bar-outer">${barsHtml}</div>`;
+    }).catch(err => {
+        console.error('loadChart failed:', err);
+        container.innerHTML = '<div class="empty">Could not load chart — check console for details.</div>';
+    });
+}
+// ── Goals ──
+function loadGoals() {
+    fetch('/goals_list').then(r=>r.json()).then(d => {
+        const container = document.getElementById('goalsList');
+        const goals = (d.goals || []).filter(g => (g.saved||0) < g.target);
+        if (!goals.length) {
+            container.innerHTML = '<div class="empty">No active goals. <a href="/goals" style="color:rgb(67,91,77);font-weight:700">Set one →</a></div>';
+            return;
+        }
+        container.innerHTML = goals.map(g => {
+            const pct = g.target > 0 ? Math.min(100, Math.round((g.saved/g.target)*100)) : 0;
+            const left = Math.max(0, g.target - g.saved);
+            const daysLeft = g.deadline
+                ? Math.ceil((new Date(g.deadline) - new Date()) / (1000*60*60*24))
+                : null;
+            const perDay = daysLeft && daysLeft > 0 ? Math.ceil(left/daysLeft) : null;
+            return `
+            <div class="goal-item">
+                <div class="goal-top">
+                    <span class="goal-name">${g.name}</span>
+                    <span class="goal-pct">${pct}%</span>
+                </div>
+                <div class="goal-track"><div class="goal-fill" style="width:${pct}%"></div></div>
+                <div class="goal-meta">
+                    ${fmt(g.saved)} saved of ${fmt(g.target)}
+                    ${daysLeft !== null ? ` · ${daysLeft > 0 ? daysLeft+' days left' : '⚠️ Overdue'}` : ''}
+                    ${perDay ? ` · save ${fmt(perDay)}/day` : ''}
+                </div>
+            </div>`;
+        }).join('');
+    }).catch(() => {
+        document.getElementById('goalsList').innerHTML = '<div class="empty">Could not load goals.</div>';
+    });
+}
+
+// ── Health score mini ──
+function loadHealth() {
+    fetch('/health_score').then(r=>r.json()).then(d => {
+        const score = d.score || 0;
+        const b = d.breakdown || {};
+        const col = scoreColor(score);
+
+        document.getElementById('healthBadge').textContent = `Health score: ${score} / 100`;
+
+        const factors = [
+            { name:'Budget adherence', val: b.budget_adherence||0, max:40, col:'rgb(60,110,70)' },
+            { name:'Under income bonus', val: b.under_income||0,   max:20, col:'rgb(180,148,60)' },
+            { name:'Bad habits penalty', val: Math.abs(b.bad_habits_penalty||0), max:20, col:'rgb(160,60,60)' },
+        ];
+
+        document.getElementById('healthMini').innerHTML = `
+            <div class="health-circle" style="border-color:${col};color:${col}">${score}</div>
+            <div class="health-factors">
+                ${factors.map(f => `
+                <div class="hf-row">
+                    <div class="hf-label">${f.name}</div>
+                    <div class="hf-bar"><div class="hf-fill" style="width:${Math.round((f.val/f.max)*100)}%;background:${f.col}"></div></div>
+                    <div class="hf-val" style="color:${f.col}">${f.val}</div>
+                </div>`).join('')}
+                <a href="/health" style="font-size:13px;color:rgb(67,91,77);font-weight:700;margin-top:4px;display:inline-block">View full breakdown →</a>
+            </div>
+        `;
+    }).catch(() => {
+        document.getElementById('healthMini').innerHTML =
+            '<div class="empty">Set up budgets to calculate your health score.</div>';
+        document.getElementById('healthBadge').textContent = 'Health score: —';
+    });
+}
+
+// ── Load everything ──
+loadAccountStatus();
+loadChart();
+loadGoals();
+loadHealth();
+
+// ── Auto-refresh every 30 seconds so balances stay current ──
+setInterval(() => {
+    loadAccountStatus();
+    loadChart();
+}, 30000);
+</script>
+</body>
+</html>

@@ -1,78 +1,104 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Your Taka</title>
-    <link rel="stylesheet" href="/static/signup.css">
+    <title>Sign Up — Money Management System</title>
+    <link rel="stylesheet" href="/static/dsignup.css">
 </head>
-
 <body>
     <div class="container">
-        <img class="wave wave-top" src="/static/newtaka.png" alt="taka">
-        <img class="wave wave-bottom" src="/static/newtaka.png" alt="taka">
-        <img class="coin coin-bottom" src="/static/coin.png" alt="coin">
+        <span class="floating-deco f1">৳</span>
+        <span class="floating-deco f2">🪙</span>
+        <span class="floating-deco f3">🪙</span>
+        <span class="floating-deco f4">🪙</span>
+        <span class="floating-deco f5">🪙</span>
+        <span class="floating-deco f6">৳</span>
 
-        <img class="coin coin-top" src="/static/coin2.png" alt="coin">
-
-        <!-- <div class="hi">
-          <h1>Track Your taka </h1>
-
-        </div> -->
         <nav>
-            
+            <span id="userGreeting" style="font-size:18px;color:rgb(67,91,77);font-weight:700;display:none"></span>
             <ul>
-                <li><a href="/"> Home</a></li>
-                <li><a href=""> How it works</a></li>
-                <li><a href=""> Set Goals</a></li>
-
-
+                <li><a href="/">Home</a></li>
             </ul>
-
         </nav>
-        <div class="header">
-            <div class="hi">
-                <h1>Sign up to track</h1>
-                <hr class="divider">
-                <div class="signform">
-                    <form action="http://127.0.0.1:8000/signup" method="post">
 
-                        <label for="name">Username:</label>
-
-                        <input type="text" id="name" name="name" placeholder="Enter your name">
-
-
-                        <br><br>
-
-
-
-                        <label for="email">Email address:</label>
-
-                        <input type="text" id="email" name="email" placeholder="Enter your email address">
-
-                        <br><br>
-                        <label for="pass">Password:</label>
-
-                        <input type="text" id="password" name="password" placeholder="Enter your password">
-                        <br><br>
-                        <label for="cp">Confirm Password:</label>
-
-                        <input type="text" id="cp" name="cp" placeholder="Renter  password">
-                        <br><br>
-                        <br><br>
-                        <button type="submit">Sign up</button>
-                        <br><br>
+        <div class="auth-wrap">
+            <div class="auth-card">
+                <div class="auth-head">
+                    <h1>Create your account</h1>
+                    <p>Start tracking your taka in a few seconds.</p>
                 </div>
 
+                <form action="/signup" method="post" id="signupForm">
+                    <div class="field">
+                        <label for="name">Username</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="password-row">
+                            <input type="password" id="password" name="password"
+                                   placeholder="Enter your password" minlength="6" required>
+                            <button type="button" class="toggle-pw" data-target="password">Show</button>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="cp">Confirm password</label>
+                        <div class="password-row">
+                            <input type="password" id="cp" name="cp"
+                                   placeholder="Retype your password" minlength="6" required>
+                            <button type="button" class="toggle-pw" data-target="cp">Show</button>
+                        </div>
+                    </div>
+
+                    <p class="form-error" id="formError"></p>
+
+                    <button type="submit" class="submit-btn">Sign up</button>
+                </form>
             </div>
-            <div class="gotologin">
-                <div class="lp">
-                    <h1>Already have an account? <a href="/login">Log in.</a></h1>
 
-                </div>
+            <p class="gotologin">
+                Already have an account? <a href="/login">Log in</a>
+            </p>
+        </div>
+    </div>
 
+    <script>
+        // show/hide password toggles
+        document.querySelectorAll('.toggle-pw').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.textContent = show ? 'Hide' : 'Show';
+            });
+        });
 
+        // surface backend error redirects (?error=password / ?error=email)
+        const params = new URLSearchParams(window.location.search);
+        const errEl = document.getElementById('formError');
+        if (params.get('error') === 'password') {
+            errEl.textContent = 'Passwords do not match. Try again.';
+        } else if (params.get('error') === 'email') {
+            errEl.textContent = 'That email is already registered. Try logging in instead.';
+        }
+
+        // client-side check before submit, so users get instant feedback
+        document.getElementById('signupForm').addEventListener('submit', (e) => {
+            const pw = document.getElementById('password').value;
+            const cp = document.getElementById('cp').value;
+            if (pw !== cp) {
+                e.preventDefault();
+                errEl.textContent = 'Passwords do not match. Try again.';
+            }
+        });
+    </script>
 </body>
-
 </html>
